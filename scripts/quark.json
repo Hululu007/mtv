@@ -2,9 +2,9 @@
   "android-tv": {
     "folder": "/MarcoMovie/电视版",
     "share_url": "https://pan.quark.cn/s/b9207bfb5e53",
-    "file": "MarcoMovie-0.6.6-android-tv.apk",
-    "version": "0.6.6",
-    "sha256": "8e3ff32f3bbc59489a30f2bcf285102427aa0c2781ffc8d71074023b6d38e781"
+    "file": "MarcoMovie-0.6.7-android-tv.apk",
+    "version": "0.6.7",
+    "sha256": "4432c5e0d709f88fcbd37c54797bce904126b61382fb238e560ef8dd451518e2"
   },
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
