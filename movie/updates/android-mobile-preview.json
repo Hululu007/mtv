@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.9",
-  "versionCode": 109,
+  "versionName": "0.7.10",
+  "versionCode": 110,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.9\n\n适用于 Android 6 及以上的手机和平板，版本代码为 109。\n\n- 「我的」支持设置头像和昵称，集中显示观影历史、收藏、追剧日历、下载、云盘和云同步。追剧日历可在线刷新本周排期，设置中可配置 TMDB 资料。\n- 详情页小窗播放时，上层保留播放器，下方显示海报。圆角详情面板由底部展开，可上下拖动，悬浮剧名随面板上移；选集、介绍和下载都在面板内。\n- 支持播放已登录个人网盘里的文件，改进网盘线路别名匹配。需要跨订阅共享账号时，可在云盘中心选择同步到已添加的订阅源。\n- 哔哩哔哩合集支持从当前片源进入登录流程，再重试原集。公开内容可先试看，带官方分集链接的条目也能去 B 站官网登录观看。\n- 全屏播放可分别设置左、中、右区域的双击和长按操作。显示播放控件时，字幕移至进度条上方。弹幕搜索可过滤文件名里的集号、清晰度等干扰词。\n- 改进多视轨选择和详情页资源匹配，减少等待慢源的时间。画质选项取决于片源提供的实际视频轨道。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.9/MarcoMovie-0.7.9-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.10\n\n适用于 Android 6 及以上的手机和平板，版本代码为 110。已安装 0.7.9 的用户可直接覆盖升级。\n\n- 在「设置 → TMDB 个人 API」可填写、更换或移除自己的 API Key 或 API Read Access Token，用于获取影片资料。密钥保存在本机。\n- 在「设置 → 外观与导航 → 隐藏 Dock 入口」可从「发现、直播、我的、设置」中隐藏一项。默认全部显示，搜索始终保留。\n- 隐藏一项后，横向 Dock 可选「3+1 分离搜索」或「四栏一体（含搜索）」。隐藏「设置」后，点「我的」右上角的设置图标即可恢复。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.10/MarcoMovie-0.7.10-android-mobile.apk",
   "size": 101179481,
-  "sha256": "4e94daa65f2cc9c54b95dba78b3f8f35d9b2bcbfa932938b51fe58f944a7afcf",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.9-android-mobile.apk",
+  "sha256": "c3e0d9576167bb486d644e068b81a9c86636b9e80138c9774de04f3a1042cc1b",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.10-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.9-android-mobile.apk": {
+    "MarcoMovie-0.7.10-android-mobile.apk": {
       "size": 101179481,
-      "sha256": "4e94daa65f2cc9c54b95dba78b3f8f35d9b2bcbfa932938b51fe58f944a7afcf",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.9/MarcoMovie-0.7.9-android-mobile.apk"
+      "sha256": "c3e0d9576167bb486d644e068b81a9c86636b9e80138c9774de04f3a1042cc1b",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.10/MarcoMovie-0.7.10-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.9"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.10"
 }
