@@ -2,6 +2,18 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.6.10",
+      "version": "0.6.10",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-11-30T17:02:36Z",
+      "prerelease": false,
+      "target_commitish": "7bd5b4e0488d161a62183b291c0d87f02586f1f0",
+      "notes": "## Android TV / 盒子 0.6.10（107）\n\n- 直播按订阅组织自带频道，也可进入全部订阅。遥控器可直接切换订阅，播放时的右上角显示 LIVE。\n- 首页主视觉和详情背景优先选择 TMDB 高清横图，保留原有横版剧照兜底。内容卡片使用竖版海报。在「设置 → 外观与遥控 → TMDB 高清横版海报」可用手机扫码填写凭据。\n- 搜索联想词即时驱动结果，键盘获得更大的按键，焦点进入结果时面板收起。新增一键全量核验，根据响应与重复情况筛选参与全局搜索的来源，可复测或恢复。\n- 修复部分扩展初始化、配置导入和电视遥控交互问题。\n\n适用于 Android 6.0 及以上的 32 位 ARM 电视或盒子。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.10"
+    },
+    {
       "tag": "android-mobile-v0.7.10",
       "version": "0.7.10",
       "platforms": [

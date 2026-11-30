@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.6.9",
-  "versionCode": 106,
+  "versionName": "0.6.10",
+  "versionCode": 107,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 电视 / 盒子 0.6.9\r\n\r\n发布版本：0.6.9（版本代码 106）。此更新仅适用于 Android 电视 / 盒子版。\r\n\r\n- 修复不同订阅使用同一家网盘的不同账号时，自动同步可能覆盖原有登录的问题。启动、切换订阅和扫码登录不再自动把一个账号同步到所有片源。\r\n- 「同步到全部源」仍可手动使用，操作前会提示可能覆盖原有登录，默认焦点为「取消」。\r\n- 已被旧版覆盖的登录不会自动恢复，需要在受影响的订阅中重新登录。\r\n\n## 校验\n\n正式电视 APK：\n\n- 大小：56968842 bytes\n- SHA-256：51f922b5ee8b08f85e22a998e72a9cd4f4b3e1f2ffe1a2cbd720804ad1a728ea\n- 构建提交：51f25e765d203a93c8237c03d84786a2bbba7e11\n- 已通过两个模拟账号的隔离回归、101 项更新/显示和版本隔离检查、Android 6 回调字节码检查、正式原签名与 APK 对齐检查。未在用户电视上验证实际升级。\n\r\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.9/MarcoMovie-0.6.9-android-tv.apk",
-  "size": 56968842,
-  "sha256": "51f922b5ee8b08f85e22a998e72a9cd4f4b3e1f2ffe1a2cbd720804ad1a728ea",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.9-android-tv.apk",
+  "notes": "## Android TV / 盒子 0.6.10（107）\n\n- 直播按订阅组织自带频道，也可进入全部订阅。遥控器可直接切换订阅，播放时的右上角显示 LIVE。\n- 首页主视觉和详情背景优先选择 TMDB 高清横图，保留原有横版剧照兜底。内容卡片使用竖版海报。在「设置 → 外观与遥控 → TMDB 高清横版海报」可用手机扫码填写凭据。\n- 搜索联想词即时驱动结果，键盘获得更大的按键，焦点进入结果时面板收起。新增一键全量核验，根据响应与重复情况筛选参与全局搜索的来源，可复测或恢复。\n- 修复部分扩展初始化、配置导入和电视遥控交互问题。\n\n适用于 Android 6.0 及以上的 32 位 ARM 电视或盒子。\r\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.10/MarcoMovie-0.6.10-android-tv.apk",
+  "size": 57050941,
+  "sha256": "639ecc1ac6b2db95da56f2e0a40e3f2d800e936d35f02617b67bdc60ad1ea742",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.10-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.6.9-android-tv.apk": {
-      "size": 56968842,
-      "sha256": "51f922b5ee8b08f85e22a998e72a9cd4f4b3e1f2ffe1a2cbd720804ad1a728ea",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.9/MarcoMovie-0.6.9-android-tv.apk"
+    "MarcoMovie-0.6.10-android-tv.apk": {
+      "size": 57050941,
+      "sha256": "639ecc1ac6b2db95da56f2e0a40e3f2d800e936d35f02617b67bdc60ad1ea742",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.10/MarcoMovie-0.6.10-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.9"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.10"
 }
