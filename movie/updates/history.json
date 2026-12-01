@@ -2,6 +2,18 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.6.11",
+      "version": "0.6.11",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-01T02:10:50Z",
+      "prerelease": false,
+      "target_commitish": "32a9601cc721f5598b7e6dcaeb420023e2ebbb8d",
+      "notes": "## Android TV / 盒子 0.6.11（108）\n\n- 优化首页与详情的背景图加载。有横图缓存时先显示缓存，待 TMDB 高清横图就绪后更新。电视记住上次可用的 TMDB 地址，低内存设备优先请求尺寸合适的横图。\n- 修复已确认的网盘同步在片源配置重载后失效的问题。扩展引擎重新读取当前有效凭据，兼容不同线路的网盘别名、嵌套 Cookie 字段及脚本存储，保留同步前的确认和账号隔离。\n- 已在小米 Android 9 电视覆盖升级，验证真实 TMDB 请求和有缓存时的首图速度。特殊插件自有登录流程仍需具体线路核对。",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.11"
+    },
+    {
       "tag": "android-tv-v0.6.10",
       "version": "0.6.10",
       "platforms": [
