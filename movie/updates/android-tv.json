@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.6.12",
-  "versionCode": 109,
+  "versionName": "0.6.13",
+  "versionCode": 110,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "## Android TV / 盒子 0.6.12（109）\n\n- 触摸电视可以点按画面呼出播放控制，点返回进入播放详情，首页大海报支持横滑切换。\n- 提高首页大海报区域，继续观看与热门内容下移。可见卡片会主动加载，缺图时按片名尝试补查竖版。\n- 播放返回详情时将退出与收藏固定在顶部安全区域，沿用详情页的边距。\n- 换线路弹窗按名称宽度在两到四列之间调整。\n- 修复共用网盘配置的嵌套登录字段与部分旧式 Cookie 文件映射，保留同步确认。",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.12/MarcoMovie-0.6.12-android-tv.apk",
-  "size": 57055037,
-  "sha256": "0b46ef1042d63e51fdabd63ddd7715b2e15a315330ff2a7106ba2fd2d87493f3",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.12-android-tv.apk",
+  "notes": "## Android 电视 / 盒子 0.6.13（110）\n\n- 修复部分玩偶哥哥线路在网盘中心确认同步后，播放仍要求重新登录的问题。\n- 修复退出网盘账号时，嵌套配置可能留下旧凭据的问题。网盘中心用“已配置”标记本地凭据状态。\r\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.13/MarcoMovie-0.6.13-android-tv.apk",
+  "size": 57059133,
+  "sha256": "ad151a971393c66ad70d98493154e280acbd92602be3fe77558caf3f3f7defcc",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.13-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.6.12-android-tv.apk": {
-      "size": 57055037,
-      "sha256": "0b46ef1042d63e51fdabd63ddd7715b2e15a315330ff2a7106ba2fd2d87493f3",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.12/MarcoMovie-0.6.12-android-tv.apk"
+    "MarcoMovie-0.6.13-android-tv.apk": {
+      "size": 57059133,
+      "sha256": "ad151a971393c66ad70d98493154e280acbd92602be3fe77558caf3f3f7defcc",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.13/MarcoMovie-0.6.13-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.12"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.13"
 }
