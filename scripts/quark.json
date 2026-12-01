@@ -51,9 +51,9 @@
   "tv": {
     "folder": "/MarcoTV/电视版",
     "share_url": "https://pan.quark.cn/s/df36e65bca44",
-    "file": "MarcoTV-0.22.1.apk",
-    "version": "0.22.1",
-    "sha256": "e51d8ea1786cbdc672ff74f8c20116251e194cf9bc95173917d1e16e8b9eb0ea"
+    "file": "MarcoTV-0.22.2.apk",
+    "version": "0.22.2",
+    "sha256": "f9b25898bee67a2527e6d2ed365a50e555d44f05a8c92e6ef37fc1ff285000cb"
   },
   "tv-lite": {
     "folder": "/MarcoTV/Lite版",
