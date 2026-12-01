@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.6.11",
-  "versionCode": 108,
+  "versionName": "0.6.12",
+  "versionCode": 109,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "## Android TV / 盒子 0.6.11（108）\n\n- 优化首页与详情的背景图加载。有横图缓存时先显示缓存，待 TMDB 高清横图就绪后更新。电视记住上次可用的 TMDB 地址，低内存设备优先请求尺寸合适的横图。\n- 修复已确认的网盘同步在片源配置重载后失效的问题。扩展引擎重新读取当前有效凭据，兼容不同线路的网盘别名、嵌套 Cookie 字段及脚本存储，保留同步前的确认和账号隔离。\n- 已在小米 Android 9 电视覆盖升级，验证真实 TMDB 请求和有缓存时的首图速度。特殊插件自有登录流程仍需具体线路核对。",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.11/MarcoMovie-0.6.11-android-tv.apk",
-  "size": 57050941,
-  "sha256": "15b4362a6cef20d2143fc770a48859bfbb6c35060d776a077f052a3561d19f32",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.11-android-tv.apk",
+  "notes": "## Android TV / 盒子 0.6.12（109）\n\n- 触摸电视可以点按画面呼出播放控制，点返回进入播放详情，首页大海报支持横滑切换。\n- 提高首页大海报区域，继续观看与热门内容下移。可见卡片会主动加载，缺图时按片名尝试补查竖版。\n- 播放返回详情时将退出与收藏固定在顶部安全区域，沿用详情页的边距。\n- 换线路弹窗按名称宽度在两到四列之间调整。\n- 修复共用网盘配置的嵌套登录字段与部分旧式 Cookie 文件映射，保留同步确认。",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.12/MarcoMovie-0.6.12-android-tv.apk",
+  "size": 57055037,
+  "sha256": "0b46ef1042d63e51fdabd63ddd7715b2e15a315330ff2a7106ba2fd2d87493f3",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.6.12-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.6.11-android-tv.apk": {
-      "size": 57050941,
-      "sha256": "15b4362a6cef20d2143fc770a48859bfbb6c35060d776a077f052a3561d19f32",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.11/MarcoMovie-0.6.11-android-tv.apk"
+    "MarcoMovie-0.6.12-android-tv.apk": {
+      "size": 57055037,
+      "sha256": "0b46ef1042d63e51fdabd63ddd7715b2e15a315330ff2a7106ba2fd2d87493f3",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.6.12/MarcoMovie-0.6.12-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.11"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.6.12"
 }
