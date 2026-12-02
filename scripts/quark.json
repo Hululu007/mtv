@@ -37,9 +37,9 @@
   "macos": {
     "folder": "/MarcoMovie/macOS",
     "share_url": "https://pan.quark.cn/s/c7be45d7a4b5",
-    "file": "MarcoMovie-0.7.0-macos-desktop.zip",
-    "version": "0.7.0",
-    "sha256": "dd80f4f9fe081dc5e1bb5e9cf1874dc703771c1d7f3bf614661b2b4d5610c029"
+    "file": "MarcoMovie-0.7.1-macos-desktop.zip",
+    "version": "0.7.1",
+    "sha256": "bb75036743d8d41715d7fff669d30f1248060c384517c1c6ede004b80e8659d5"
   },
   "android-lite": {
     "folder": "/MarcoMovie/轻量版",
