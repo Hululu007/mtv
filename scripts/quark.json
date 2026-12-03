@@ -72,9 +72,9 @@
   "harmonyos": {
     "folder": "/MarcoMovie/鸿蒙版",
     "share_url": "https://pan.quark.cn/s/fb5983e623c9",
-    "file": "MarcoMovie-0.1.3-harmonyos-universal.hap",
-    "version": "0.1.3",
-    "sha256": "95efa6160b691557a4812f21ffbf27a5a49382525b698e0367709687f69d9477"
+    "file": "MarcoMovie-0.2.0-harmonyos-universal.hap",
+    "version": "0.2.0",
+    "sha256": "50d233afed711f1adc7f39ee2c7714ecd0e3822f9e81e2ab887266865c6afd04"
   },
   "wp-squirrel": {
     "folder": "/MarcoTV/壁纸-顽皮小松鼠",

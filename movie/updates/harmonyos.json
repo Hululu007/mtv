@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "platform": "harmonyos",
-  "versionName": "0.1.3",
+  "versionName": "0.2.0",
   "prerelease": false,
-  "notes": "# Marco Movie HarmonyOS NEXT 0.1.3\n\n发布日期：2026-11-28。应用版本 `0.1.3`（构建号 `1000004`）；最低 HarmonyOS NEXT API 12（通用未签名 `.hap`）。\n\n## 核心更新\n\n- **HarmonyOS NEXT 局域网扫码直绑 WebDAV**：同时覆盖触屏端扫码推/拉绑定与智慧屏大屏端展示 `marco-bind-box-v1` 加密二维码，实现鸿蒙设备与 Android / Windows / macOS / Apple TV 间快速安全绑定 WebDAV 与双向合并。\n- **Emby / Jellyfin HTTP 8096 与 4K DirectPlay 修复**：连接弹窗默认采用 `HTTP + 8096` 并支持 HTTPS 切换与裸域名直填，自动兼容 `/emby` 与根路径 `/` 回退、标准 `X-Emby-Authorization` 头、TLS 握手失败 HTTP 端口明确引导及 DirectPlay 放行。\n\n## 安装与校验说明\n\n- **精确构建提交**：`4475ca1b22acefa3a282bbe0ce25186601f0d995`\n- **安装方式**：未签名通用 `.hap`，安装前需使用 DevEco Studio 自动签名或 `hap-sign-tool` 签名后安装；因缺少物理鸿蒙真机，实机冷启动与播放表现仍待反馈。\n\n## 包文件校验\n\n- `MarcoMovie-0.1.3-harmonyos-universal.hap`（`54626398` B），SHA-256：`95efa6160b691557a4812f21ffbf27a5a49382525b698e0367709687f69d9477`\n- `MarcoMovie-0.1.3-harmonyos.hap`（`54626398` B），SHA-256：`95efa6160b691557a4812f21ffbf27a5a49382525b698e0367709687f69d9477`\n- 对应源码包：`MarcoMovie-harmonyos-v0.1.3-source.zip`（`23489437` B），SHA-256：`afc3ab1bfc8bd27c61959fbf37e52f2e1581356bf1ef59cb689298f43470de3e`\n",
+  "notes": "# Marco Movie HarmonyOS NEXT 0.2.0\n\n构建号 `1000006`，兼容 HarmonyOS NEXT API 12 及以上。通用 HAP 适配手机、折叠屏、平板、二合一和智慧屏。\n\n## 首页与导航\n\n- 首页用全宽横版剧照搭配同一部作品的透明片名图。缺少片名图时显示影片名称。「播放」或「继续观看」随巨幕一起滚动，下一排保留「继续观看」入口。\n- 手机和平板采用底部悬浮 Dock。折叠屏避开铰链，宽窗片库支持一侧浏览、一侧看详情。兼容设备使用 ArkUI 悬浮标签栏和系统材质。旧设备、开启高对比度或「减少动态效果」时使用实色控件。\n- 智慧屏首页的剧照延伸至顶部导航背后。遥控焦点移动后再更新背景，从详情返回时回到原卡片。\n\n## 播放与片源\n\n- 手机从海报进入详情时沿用同一张图，侧滑返回可以中途取消。进入播放后保留封面，直到原生播放器报告首帧。\n- 播放面板标出当前集和线路。切换音轨、字幕时显示等待状态，收到成功回执再移动勾选。系统返回先收起面板。\n- 从历史记录续播保留站点、集数和断点。手机和智慧屏均可配置配对的 Android 蜘蛛网关。需要 JAR、DEX 或 Android JNI 的插件在配对的手机或盒子执行，鸿蒙端负责搜索、选集和播放。\n\n## 安装与验证\n\n下载 `MarcoMovie-0.2.0-harmonyos-universal.hap`。公开分发的是未签名 HAP，请用 DevEco Studio 或 `hap-sign-tool` 签名后安装。覆盖更新需沿用原安装包的签名身份。\n\n首页布局和播放交互已通过 Flutter 自动化验证。鸿蒙真机上的 ArkUI 材质、触感、遥控体验和原生播放首帧仍待实测。Android 双 ABI 的 JNI 样本在模拟 ARM 环境完成了解析，产出的媒体地址由主机解出首帧。逐类证据见 [HarmonyOS NEXT 片源验证表](https://github.com/Pilipala9919/MarcoMovie/blob/da3fe6c7de7cfccbe4d083aafa6b3e286e07f595/docs/harmonyos-next-source-verification.md)。\n\n## 发布记录\n\n2026 年 12 月 3 日发布。构建提交 `da3fe6c7de7cfccbe4d083aafa6b3e286e07f595`。189 项 Flutter 回归通过，云端完成交互录制和 HAP 验包。[构建与测试记录](https://github.com/Pilipala9919/MarcoMovie/actions/runs/47019022147)\n\n- `MarcoMovie-0.2.0-harmonyos-universal.hap`（55,285,312 字节），SHA-256 `50d233afed711f1adc7f39ee2c7714ecd0e3822f9e81e2ab887266865c6afd04`。\n- `MarcoMovie-harmonyos-v0.2.0-source.zip`（40,596,706 字节），SHA-256 `b5f231de4c5836d03128e1075de68590f7106b530c1f494474956d10a65e2000`。\n",
   "packages": {
-    "MarcoMovie-0.1.3-harmonyos-universal.hap": {
-      "size": 54626398,
-      "sha256": "95efa6160b691557a4812f21ffbf27a5a49382525b698e0367709687f69d9477",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/harmonyos-v0.1.3/MarcoMovie-0.1.3-harmonyos-universal.hap"
+    "MarcoMovie-0.2.0-harmonyos-universal.hap": {
+      "size": 55285312,
+      "sha256": "50d233afed711f1adc7f39ee2c7714ecd0e3822f9e81e2ab887266865c6afd04",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/harmonyos-v0.2.0/MarcoMovie-0.2.0-harmonyos-universal.hap"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.1.3"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.2.0"
 }
