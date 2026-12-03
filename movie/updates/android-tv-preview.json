@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.7.1",
-  "versionCode": 113,
+  "versionName": "0.7.2",
+  "versionCode": 114,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 电视 / 盒子 0.7.1\n\n版本代码 113，支持 Android 6.0 及以上电视和盒子。已安装电视版 0.7.0 的用户可以直接覆盖更新，保留本地配置、收藏和观看记录。\n\n- **搜索键盘**　拼音和字母模式现在都显示完整的 A–Z。即使右侧海报区只显示四列，也可以用遥控器选到之前缺失的 E、F、K、L、Q、R、W、X。\n- **打开搜索时闪退**　兼容旧版本保存的搜索模式。曾通过手机网页设置精准或模糊搜索的用户可以直接打开搜索，无需清除数据。\n- **详情页意外返回**　部分片源在报告资源失效时会请求关闭页面。现在可以留在详情页查看提示、尝试其他来源，按返回键再回到上一页。\n- **Android 6 电视的 4K 输出**　默认硬件解码现在通过独立的 SurfaceView 输出，改善部分老电视播放 4K HEVC 时出现雪花的问题。手动选择的兼容输出仍然可用。在小米 Android 9 电视上已验证 3840×2160、10-bit HEVC 硬解播放；最初反馈雪花的 Android 6 机型仍待同片复测。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.1/MarcoMovie-0.7.1-android-tv.apk",
+  "notes": "# Marco Movie Android 电视 / 盒子 0.7.2\n\n版本代码 114，支持 Android 6.0 及以上电视和盒子。已安装电视版 0.7.1 的用户可以直接覆盖更新，保留本地配置、收藏和观看记录。\n\n修复了打开「弹幕设置」时应用闪退的问题。从电视版设置页进入，或在播放影片时从播放器打开，都可以调整弹幕选项。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.2/MarcoMovie-0.7.2-android-tv.apk",
   "size": 57568061,
-  "sha256": "6e6dbb11f478eca43ed428c7582dad466e596dc41543429d48bb0fe88096f5de",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.1-android-tv.apk",
+  "sha256": "c4a62db672f7a36abb1f9eaba6088e07a4c70df97b916273727eb1c4fa9bfbb9",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.2-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.7.1-android-tv.apk": {
+    "MarcoMovie-0.7.2-android-tv.apk": {
       "size": 57568061,
-      "sha256": "6e6dbb11f478eca43ed428c7582dad466e596dc41543429d48bb0fe88096f5de",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.1/MarcoMovie-0.7.1-android-tv.apk"
+      "sha256": "c4a62db672f7a36abb1f9eaba6088e07a4c70df97b916273727eb1c4fa9bfbb9",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.2/MarcoMovie-0.7.2-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.1"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.2"
 }
