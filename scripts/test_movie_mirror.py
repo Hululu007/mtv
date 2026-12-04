@@ -135,7 +135,7 @@ class MirrorTests(unittest.TestCase):
         self.assertNotIn('pan.quark.cn', hero)
         self.assertNotIn('>下载</a>', hero)
         self.assertIn('<a class="textlink" href="#download">全部平台</a>', hero)
-        self.assertIn('href="https://pan.quark.cn/s/mo456" target="_blank" rel="noopener">下载</a>', page)
+        self.assertIn('href="https://pan.quark.cn/s/mo456" target="_blank" rel="noopener">夸克下载</a>', page)
         self.assertNotIn('href="'+feed['mobile']['url']+'"', page)
         self.assertNotIn('href="'+name+'"',page)
 
@@ -310,7 +310,11 @@ class MirrorTests(unittest.TestCase):
         self.assertEqual(m.quark_key_for_asset('MarcoMovie-0.5.2-macos.zip'), 'macos')
         self.assertEqual(m.quark_key_for_asset('MarcoMovie-0.5.0-lite.apk'), 'android-lite')
         self.assertEqual(m.quark_button('android-tv', {}), '')
-        self.assertIn('>下载</a>', m.quark_button('android-tv', {'android-tv': 'https://pan.quark.cn/s/abc'}))
+        self.assertIn('>夸克下载</a>', m.quark_button('android-tv', {'android-tv': 'https://pan.quark.cn/s/abc'}))
+        self.assertIn('class="btn btn-half"', m.quark_button('android-tv', {'android-tv': 'https://pan.quark.cn/s/abc'}, half=True))
+        self.assertEqual(m.baidu_button('android-tv', {}), '')
+        self.assertIn('>百度下载</a>', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}))
+        self.assertIn('百度提取码：ab12', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}))
 
     def test_quark_buttons_render_from_manifest(self):
         links = {'android-tv': 'https://pan.quark.cn/s/tv123',
@@ -319,7 +323,7 @@ class MirrorTests(unittest.TestCase):
             self.sync()
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertIn('https://pan.quark.cn/s/tv123', page)
-        self.assertIn('>下载</a>', page)
+        self.assertIn('>夸克下载</a>', page)
 
     def test_platform_feed_override_tv_card(self):
         # The user's per-platform feeds override a card with that platform's
@@ -333,14 +337,17 @@ class MirrorTests(unittest.TestCase):
                     "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/v0.5.9-android-tv/MarcoMovie-0.5.9-android-tv.apk",
                     "size": 1234567, "sha256": "a" * 64}}}), encoding='utf-8')
         links = {'android-tv': 'https://pan.quark.cn/s/tv123'}
-        with patch.object(m, 'load_quark_links', return_value=links):
+        baidu = {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}
+        with patch.object(m, 'load_quark_links', return_value=links), patch.object(m, 'load_baidu_links', return_value=baidu):
             self.sync()
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<span class="package-version">0.5.9</span>', page)
         self.assertIn('https://github.com/Pilipala9919/MarcoMovie/releases/download/v0.5.9-android-tv/MarcoMovie-0.5.9-android-tv.apk', page)
         self.assertIn('1.2 MB', page)
         self.assertIn('a' * 64, page)
-        self.assertIn('href="https://pan.quark.cn/s/tv123" target="_blank" rel="noopener">下载</a>', page)
+        self.assertIn('<a class="btn btn-half" href="https://pan.quark.cn/s/tv123" target="_blank" rel="noopener">夸克下载</a>', page)
+        self.assertIn('href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
+        self.assertIn('百度提取码：ab12', page)
 
     def test_platform_feed_override_platform_card_new_schema(self):
         # The iOS feed uses the new single-package shape (0.5.6).
@@ -380,24 +387,49 @@ class MirrorTests(unittest.TestCase):
     def test_no_quark_buttons_without_manifest(self):
         # The workflow checkout contains scripts/quark.json, so isolate the
         # manifest read; otherwise this test only passes when the file is absent.
-        with patch.object(m, 'load_quark_links', return_value={}):
+        with patch.object(m, 'load_quark_links', return_value={}), patch.object(m, 'load_baidu_links', return_value={}):
             self.sync()
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('pan.quark.cn', page)
-        self.assertNotIn('>下载</a>', page)
-        # With no Quark links there are no download buttons at all: the
-        # card buttons are Quark-only, and the hero has no buttons.
+        self.assertNotIn('pan.baidu.com', page)
+        self.assertNotIn('>夸克下载</a>', page)
+        self.assertNotIn('>百度下载</a>', page)
+        # With no links there are no download buttons at all: the card
+        # buttons are Quark + Baidu, and the hero has no buttons.
         self.assertNotIn('>下载电视版</a>', page)
         self.assertNotIn('>下载手机版</a>', page)
 
-    def test_download_buttons_are_quark_only(self):
-        # 2026-11-17 policy: mirror files stay hosted for the feeds, but
-        # every card's download button is Quark-only; the GitHub asset
-        # URL only survives on the page as the checksum file link.
+    def test_baidu_buttons_render_from_manifest(self):
+        # 2026-12-05: every card also carries a Baidu button (permanent
+        # share with ?pwd=) and the extraction code under it; the Quark
+        # button shrinks to half width so the two sit side by side.
         self.add_asset('MarcoMovie-0.4.12-mobile.apk', b'mobile fixture')
         links = {'android-tv': 'https://pan.quark.cn/s/tv123',
                  'android-mobile': 'https://pan.quark.cn/s/mo456'}
-        with patch.object(m, 'load_quark_links', return_value=links):
+        baidu = {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12'),
+                 'android-mobile': ('https://pan.baidu.com/s/baidu2?pwd=cd34', 'cd34')}
+        with patch.object(m, 'load_quark_links', return_value=links), patch.object(m, 'load_baidu_links', return_value=baidu):
+            self.sync()
+        page = (self.out / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
+        self.assertIn('<span class="baidu-code">百度提取码：ab12</span>', page)
+        self.assertIn('href="https://pan.baidu.com/s/baidu2?pwd=cd34" target="_blank" rel="noopener">百度下载</a>', page)
+        self.assertIn('<span class="baidu-code">百度提取码：cd34</span>', page)
+        self.assertIn('<a class="btn btn-half" href="https://pan.quark.cn/s/tv123" target="_blank" rel="noopener">夸克下载</a>', page)
+        self.assertIn('.dl .btn-baidu{', page)
+        self.assertIn('.dl .baidu-code{', page)
+
+    def test_download_buttons_are_quark_and_baidu(self):
+        # 2026-11-17 policy, extended 2026-12-05: mirror files stay hosted
+        # for the feeds, but every card's download buttons are Quark +
+        # Baidu; the GitHub asset URL only survives on the page as the
+        # checksum file link.
+        self.add_asset('MarcoMovie-0.4.12-mobile.apk', b'mobile fixture')
+        links = {'android-tv': 'https://pan.quark.cn/s/tv123',
+                 'android-mobile': 'https://pan.quark.cn/s/mo456'}
+        baidu = {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12'),
+                 'android-mobile': ('https://pan.baidu.com/s/baidu2?pwd=cd34', 'cd34')}
+        with patch.object(m, 'load_quark_links', return_value=links), patch.object(m, 'load_baidu_links', return_value=baidu):
             self.sync()
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         tv_gh = 'https://github.com/Pilipala9919/MarcoMovie/releases/download/v0.4.12-preview/MarcoMovie-0.4.12-preview.apk'
@@ -407,13 +439,17 @@ class MirrorTests(unittest.TestCase):
         self.assertIn('href="' + mobile_gh + '.sha256"', page)
         self.assertIn('https://pan.quark.cn/s/tv123', page)
         self.assertIn('https://pan.quark.cn/s/mo456', page)
+        self.assertIn('https://pan.baidu.com/s/baidu1?pwd=ab12', page)
+        self.assertIn('https://pan.baidu.com/s/baidu2?pwd=cd34', page)
+        self.assertIn('百度提取码：ab12', page)
         self.assertTrue((self.out / 'MarcoMovie-0.4.12-preview.apk').exists())
         self.assertTrue((self.out / 'MarcoMovie-0.4.12-mobile.apk').exists())
 
     def test_no_mirror_package_links_on_page(self):
         # Mirror files stay hosted for the in-app feeds, but the rendered
         # page must not offer any manually clickable mirror package
-        # download; 2026-11-17 policy: every package href is Quark-only.
+        # download; 2026-11-17 policy, extended 2026-12-05: every package
+        # href is Quark or Baidu (both permanent share links).
         self.add_asset('MarcoMovie-0.4.12-mobile.apk', b'mobile fixture')
         links = {'android-tv': 'https://pan.quark.cn/s/tv123',
                  'android-mobile': 'https://pan.quark.cn/s/mo456'}
@@ -423,7 +459,7 @@ class MirrorTests(unittest.TestCase):
         for href in re.findall(r'href="([^"]+)"', page):
             bare = href.split('?')[0].split('#')[0].lower()
             if bare.endswith(('.apk', '.ipa', '.zip', '.exe')):
-                self.assertTrue(href.startswith('https://pan.quark.cn/'), href)
+                self.assertTrue(href.startswith(('https://pan.quark.cn/', 'https://pan.baidu.com/')), href)
         self.assertTrue(feed['url'].startswith('https://marcotv.wlj9919.top/movie/'))
 
     def test_mirror_package_link_in_changelog_stays_plain_text(self):

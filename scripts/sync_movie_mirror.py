@@ -38,6 +38,11 @@ MARCO_CLUB_URL = 'https://pd.qq.com/s/f8tm7swar8?b=9'
 # folder link per platform). Absent on first run: cards render without the
 # Quark button until the first Quark sync writes the manifest.
 QUARK_MANIFEST = Path(__file__).resolve().parent / 'quark.json'
+# Baidu Netdisk share links, written by scripts/sync_baidu.py (one permanent
+# folder link per platform, each with a 4-digit extraction code). Same shape
+# as the Quark manifest, plus a 'code' field. Absent on first run: cards
+# render without the Baidu button until the first Baidu sync writes it.
+BAIDU_MANIFEST = Path(__file__).resolve().parent / 'baidu.json'
 # (file name pattern, button label, short note). Mirrored only when the release carries the
 # package together with its official .sha256 file.
 PLATFORMS = (
@@ -53,7 +58,8 @@ PLATFORMS = (
 # background, electric-blue accent, same design language as the Hub and the
 # TV page. Order: hero -> download -> donate -> features -> changelog ->
 # group -> footer. The hero has no download button (only a "全部平台" text
-# link to #download); every card button just says "下载" and goes to Quark.
+# link to #download); every card carries a "夸克下载" button (Quark) and a
+# "百度下载" button (Baidu, extraction code shown under the buttons).
 # The wordmark is movie/assets/movie-wordmark-dark.png; the nav symbol, app
 # icon and donation QR codes live in the repo-root /assets/. The changelog
 # section below renders only the current release; the platform patcher
@@ -180,6 +186,17 @@ PAGE_CSS = """
   .dl:nth-child(3n+2) .btn::after{animation-delay:.55s}
   .dl:nth-child(3n+3) .btn::after{animation-delay:1.1s}
   .dl .btn:hover{background:var(--accent-hover);text-decoration:none;transform:translateY(-1px)}
+  /* Two buttons side by side: the Quark button shrinks to half width
+     (btn-half) when a Baidu button is present; the Baidu button is a
+     ghost button without the shine sweep. */
+  .dl .btn-half{display:inline-block;width:calc(50% - 5px);vertical-align:top}
+  .dl .btn-baidu{
+    display:inline-block;width:calc(50% - 5px);vertical-align:top;margin-top:16px;
+    padding:11px 20px;font-size:15px;font-weight:600;text-align:center;text-decoration:none;
+    border:1px solid rgba(255,255,255,.28);color:var(--text);border-radius:999px;
+    transition:background .2s ease,transform .2s ease,border-color .2s ease}
+  .dl .btn-baidu:hover{border-color:rgba(255,255,255,.55);text-decoration:none;transform:translateY(-1px)}
+  .dl .baidu-code{display:block;margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
   @media (prefers-reduced-motion:reduce){.dl .btn::after{animation:none}}
   .package-check{margin-top:16px;font-size:13px;color:var(--muted)}
   .package-check summary{cursor:pointer;list-style:none;color:var(--muted)}
@@ -396,13 +413,42 @@ def quark_key_for_asset(name):
     return None
 
 
-def quark_button(key, links):
+def load_baidu_links(path=None):
+    """Return {platform key: (share URL, extraction code)} from scripts/baidu.json, or {}."""
+    manifest = Path(path) if path else BAIDU_MANIFEST
+    if not manifest.exists():
+        return {}
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {}
+    return {k: (v.get("share_url"), v.get("code")) for k, v in data.items()
+            if isinstance(v, dict) and v.get("share_url") and v.get("code")}
+
+
+def quark_button(key, links, half=False):
     """A Quark download button for one card, or '' when no link exists yet."""
     url = links.get(key) if links else None
     if not url:
         return ""
-    return (f' <a class="btn" href="{html.escape(url, quote=True)}" '
-            f'target="_blank" rel="noopener">下载</a>')
+    cls = 'btn btn-half' if half else 'btn'
+    return (f' <a class="{cls}" href="{html.escape(url, quote=True)}" '
+            f'target="_blank" rel="noopener">夸克下载</a>')
+
+
+def baidu_button(key, links):
+    """A Baidu download button + extraction code for one card, or ''.
+
+    The share URL carries ?pwd= so the code is pre-filled; the code is
+    still shown under the button for visitors who open the bare link.
+    """
+    entry = links.get(key) if links else None
+    if not entry:
+        return ""
+    url, code = entry
+    return (f' <a class="btn-baidu" href="{html.escape(url, quote=True)}" '
+            f'target="_blank" rel="noopener">百度下载</a>\n'
+            f'        <span class="baidu-code">百度提取码：{html.escape(code)}</span>')
 
 
 def platform_feed_override(output, key):
@@ -760,6 +806,7 @@ def sync(output):
                 raise ValueError('Refusing to replace a published version')
     escaped = html.escape
     quark_links = load_quark_links()
+    baidu_links = load_baidu_links()
     tv_override = platform_feed_override(output, "android-tv")
     tv_card_href, tv_card_size, tv_card_sha, tv_card_ver = tv_override or (_gh(apk_name), apk_size, sha, None)
     # 2026-11-22 layout: the version always shows in the card's
@@ -771,15 +818,23 @@ def sync(output):
         # patch_card): one <div class="dl"> per card, no nested divs,
         # exactly one "N MB", one SHA-256, one .sha256 checksum link
         # carrying the package filename, and the version in the
-        # package-version span.
-        button = quark_button(platform_key, quark_links)
-        button_line = f'        {button.strip()}\n' if button else ''
+        # package-version span. The two download buttons (Quark + Baidu)
+        # are sibling <a> elements and the Baidu extraction code is a
+        # plain <span>: none of them may contain a size, a SHA-256 or a
+        # package filename, or the patcher counts break.
+        bbutton = baidu_button(platform_key, baidu_links)
+        qbutton = quark_button(platform_key, quark_links, half=bool(bbutton))
+        button_lines = ''
+        if qbutton:
+            button_lines += f'        {qbutton.strip()}\n'
+        if bbutton:
+            button_lines += f'        {bbutton.strip()}\n'
         return (
             f'      <div class="dl" data-platform="{platform_key}">\n'
             f'        <h3>{escaped(label)} <!-- 状态标签：新版发布后、同步完成前，手动填入「待同步」 --><span class="card-status"></span></h3>\n'
             f'        <p class="card-meta"><span class="package-version">{escaped(ver)}</span> · {size/1024/1024:.1f} MB</p>\n'
             f'        <p class="card-note">{escaped(note)}</p>\n'
-            f'{button_line}'
+            f'{button_lines}'
             f'        <details class="package-check"><summary>校验</summary><code>SHA-256：{sha256}</code><a class="check-link" href="{escaped(href)}.sha256" target="_blank" rel="noopener">校验文件</a></details>\n'
             '      </div>\n')
     download_cards = [_card('android-tv', 'Android 电视版',
@@ -845,7 +900,7 @@ def sync(output):
 <main>
   <section class="util" id="download">
     <h2 class="reveal">下载与安装</h2>
-    <p class="intro reveal" style="--d:0.1s">安装包同时托管在本站镜像；点击下载将跳转至夸克网盘。校验值以 GitHub Release 为准。</p>
+    <p class="intro reveal" style="--d:0.1s">安装包同时托管在本站镜像；夸克下载跳转至夸克网盘，百度下载跳转至百度网盘（提取码见按钮下方）。校验值以 GitHub Release 为准。</p>
     {platforms_note}
     <div class="dl-grid reveal" style="--d:0.3s">
 {''.join(download_cards)}

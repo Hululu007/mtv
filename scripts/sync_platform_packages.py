@@ -388,9 +388,14 @@ def patch_card(page, suffix, package, quark_url=None):
         raise ValueError('Expected checksum link: ' + suffix)
     pkg_filename = package['url'].rsplit('/', 1)[-1]
     if quark_url and re.fullmatch(r'https://pan\.quark\.cn/s/[A-Za-z0-9_-]+', quark_url):
+        # The Baidu button (btn-baidu) is static: its permanent share never
+        # changes, so the patcher leaves it alone. When one is already in
+        # the card, the rewritten Quark button takes the half-width class
+        # so the two buttons still sit side by side.
+        q_class = 'btn btn-half' if 'btn-baidu' in card[0] else 'btn'
         replacement = re.sub(
             r'<a(?:\s+[^>]*)?\s+href="[^"<>]*' + name_pattern + r'"[^>]*>[^<]*</a>',
-            '<a class="btn" href="' + html.escape(quark_url, quote=True) + '" target="_blank" rel="noopener">下载</a>',
+            '<a class="' + q_class + '" href="' + html.escape(quark_url, quote=True) + '" target="_blank" rel="noopener">夸克下载</a>',
             replacement, count=1)
     else:
         replacement = re.sub(

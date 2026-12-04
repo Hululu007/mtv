@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""Build scripts/sync_baidu.py from scripts/sync_quark.py.
+
+The two scripts share the source/validation/sync logic; only the cloud
+backend differs (Quark CLI -> BaiduPCS-Go CLI). This patcher copies the
+Quark script and swaps the backend, so the proven logic stays identical.
+Run: python3 build_sync_baidu.py  (writes sync_baidu.py next to this file)
+"""
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SRC = Path("/home/hatch/workspace/mirror-redesign/tencent-channel/testrun/scripts/sync_quark.py")
+DST = HERE / "sync_baidu.py"
+
+text = SRC.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+# --- global renames -------------------------------------------------------
+text = text.replace("sync_quark.py", "sync_baidu.py")
+text = text.replace("QuarkError", "BaiduError")
+text = text.replace("Quark", "Baidu")
+text = text.replace("quark", "baidu")
+# The docstring's Requires paragraph is rewritten below (it still says
+# "baidu CLI ... jar file ... Node ... web API using the saved cookies").
+
+# --- docstring fixes ------------------------------------------------------
+text = text.replace(
+    '"""Sync MarcoMovie / MarcoTV packages to Baidu Drive.',
+    '"""Sync MarcoMovie / MarcoTV packages to Baidu Netdisk.')
+text = text.replace(
+    "The five Pixar video wallpapers are their own section, separate from\n"
+    "MarcoTV and MarcoMovie: one folder and one permanent share link each,\n"
+    "sourced from the mirrored MP4s in wallpapers/videos/. They have no\n"
+    "version number; the SHA-256 is the change detector. Wallpapers only\n"
+    "change when a new one is added, so --wallpapers runs on demand, never\n"
+    "on the daily schedule.",
+    "The eleven video wallpapers (five Pixar + six 3D pets) are their own\n"
+    "section, separate from MarcoTV and MarcoMovie: one folder and one\n"
+    "permanent share link each, sourced from the MP4s in wallpapers/videos/.\n"
+    "They have no version number; the SHA-256 is the change detector.\n"
+    "Wallpapers only change when a new one is added, so --wallpapers runs\n"
+    "on demand, never on the daily schedule.")
+text = text.replace(
+    "Requires the `baidu` CLI and a logged-in profile (jar file). Upload, share, list and remove run straight from Node against Baidu's web API\n"
+    "using the saved cookies; no Chrome is needed for these commands.",
+    "Requires the BaiduPCS-Go CLI (BAIDU_PCS_GO, default `BaiduPCS-Go` on\n"
+    "PATH) and a logged-in profile (BAIDUPCS_GO_CONFIG_DIR, default\n"
+    "~/.config/BaiduPCS-Go). Login is done once by scanning a QR code\n"
+    "with the Baidu Netdisk app (see baidu_qr_login.py); the CLI then keeps\n"
+    "BDUSS/STOKEN in its own config dir. Upload, share, list and remove\n"
+    "run straight against Baidu's web API; no browser is needed for them.\n"
+    "\n"
+    "BaiduPCS-Go exits 0 even on failure, so this script detects failure\n"
+    "from the command output text (\"\\u5931\\u8d25\" / \"\\u9047\\u5230\\u9519\\u8bef\")\n"
+    "instead of the exit code. Shares are permanent folders with a 4-char\n"
+    "extraction code; the share link never changes when the file inside\n"
+    "is replaced, exactly like the Baidu script.")
+
+# --- manifest -------------------------------------------------------------
+text = text.replace('MANIFEST = ROOT / "scripts" / "baidu.json"',
+                    'MANIFEST = ROOT / "scripts" / "baidu.json"')
+
+# --- wallpaper folders: add the six 3D pets -------------------------------
+text = text.replace(
+    '    "wp-tabby-cat": "/MarcoTV/壁纸-五花肉",\n}',
+    '    "wp-tabby-cat": "/MarcoTV/壁纸-五花肉",\n'
+    '    "wp-pet-golden": "/MarcoTV/壁纸-金毛",\n'
+    '    "wp-pet-panda": "/MarcoTV/壁纸-熊猫",\n'
+    '    "wp-pet-alaskan": "/MarcoTV/壁纸-阿拉斯加",\n'
+    '    "wp-pet-westie": "/MarcoTV/壁纸-西高地",\n'
+    '    "wp-pet-black-shiba": "/MarcoTV/壁纸-黑豆柴",\n'
+    '    "wp-pet-brown-shiba": "/MarcoTV/壁纸-浅棕豆柴",\n}')
+
+# --- wallpaper sources: add the six 3D pets -------------------------------
+text = text.replace(
+    '    """The five Pixar video wallpapers, mirrored in wallpapers/videos/."""',
+    '    """The eleven video wallpapers, mirrored in wallpapers/videos/."""')
+text = text.replace(
+    '        "wp-tabby-cat": local_asset(videos / "pixar-tabby-cat-4k60.mp4"),\n    }',
+    '        "wp-tabby-cat": local_asset(videos / "pixar-tabby-cat-4k60.mp4"),\n'
+    '        "wp-pet-golden": local_asset(videos / "GoldenRetriever_4K60_Loop_HEVC.mp4"),\n'
+    '        "wp-pet-panda": local_asset(videos / "Panda_4K60_Loop_HEVC.mp4"),\n'
+    '        "wp-pet-alaskan": local_asset(videos / "AlaskanMalamute_4K60_Loop_HEVC.mp4"),\n'
+    '        "wp-pet-westie": local_asset(videos / "Westie_4K60_Loop_HEVC.mp4"),\n'
+    '        "wp-pet-black-shiba": local_asset(videos / "BlackMameShiba_4K60_Loop_HEVC.mp4"),\n'
+    '        "wp-pet-brown-shiba": local_asset(videos / "BrownMameShiba_4K60_Loop_HEVC.mp4"),\n'
+    '    }')
+
+# --- imports: math was only used by validate_profile_shape ----------------
+text = text.replace("import math\n", "")
+text = text.replace("import re\n", "import re\nimport secrets\n")
+
+# --- replace the whole backend span ---------------------------------------
+# From "def validate_profile_shape" up to (not including) the sources marker.
+start = text.index("def validate_profile_shape(raw):")
+end = text.index("# ---------------------------------------------------------------- sources")
+backend = '''# ---------------------------------------------------------------- backend
+
+PCS_BIN = os.environ.get("BAIDU_PCS_GO", "BaiduPCS-Go")
+PCS_CONFIG_DIR = os.environ.get("BAIDUPCS_GO_CONFIG_DIR", "")
+_CODE_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
+
+
+def new_code():
+    """A 4-char Baidu extraction code (no 0/1/l/o, to avoid confusion)."""
+    return "".join(secrets.choice(_CODE_ALPHABET) for _ in range(4))
+
+
+def run_baidu(args, timeout=600):
+    """Run BaiduPCS-Go and return stdout.
+
+    BaiduPCS-Go exits 0 even on failure, so failure is detected from
+    the output text: the last lines carry "失败" or "遇到错误" when a
+    command did not take effect. Never copy raw output into a public
+    log; only the failing command name and its last line are reported.
+    """
+    env = dict(os.environ)
+    if PCS_CONFIG_DIR:
+        env["BAIDUPCS_GO_CONFIG_DIR"] = PCS_CONFIG_DIR
+    try:
+        proc = subprocess.run([PCS_BIN, *args], capture_output=True,
+                              text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        raise BaiduError(f"baidu {' '.join(args[:1])} timed out") from None
+    out = (proc.stdout or "") + (proc.stderr or "")
+    tail = [ln.strip() for ln in out.splitlines() if ln.strip()][-3:]
+    if any("失败" in ln or "遇到错误" in ln for ln in tail):
+        last = tail[-1][:200] if tail else "unknown error"
+        raise BaiduError(f"baidu {' '.join(args[:1])} failed: {last}")
+    return proc.stdout
+
+
+_LS_ROW = re.compile(
+    r"^\\s*\\d+\\s+(\\S+)\\s+\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2}:\\d{2}\\s+(.+?)\\s*$")
+
+
+def _ls_rows(folder):
+    """Parse `ls` table rows into (name, type, size-token) triples."""
+    out = run_baidu(["ls", folder])
+    rows = []
+    for line in out.splitlines():
+        m = _LS_ROW.match(line)
+        if not m:
+            continue
+        name = m.group(2)
+        rows.append((name, "dir" if name.endswith("/") else "file", m.group(1)))
+    return rows
+
+
+def ensure_folder(folder):
+    # mkdir creates missing parents automatically. It fails when the
+    # folder already exists (code 31061); verify it is actually there
+    # instead of failing the sync.
+    try:
+        run_baidu(["mkdir", folder])
+    except BaiduError:
+        list_folder(folder)
+
+
+def list_folder(folder):
+    """Return [(name, type)] for the folder's entries."""
+    return [(name, kind) for name, kind, _ in _ls_rows(folder)]
+
+
+def list_folder_entries(folder):
+    """The CLI's ls rows carry name, type, and a human-readable size."""
+    return [{"name": name, "type": kind, "size": size}
+            for name, kind, size in _ls_rows(folder)]
+
+
+def meta_size(path):
+    """Exact file size in bytes, via `meta` (ls only shows 5.00MB)."""
+    out = run_baidu(["meta", path])
+    m = re.search(r"文件大小\\s+(\\d+),", out)
+    if not m:
+        raise BaiduError(f"baidu meta {path} returned no size")
+    return int(m.group(1))
+
+
+def upload_file(local_path, folder):
+    out = run_baidu(["upload", "--policy", "overwrite", "-p", "8",
+                     str(local_path), folder], timeout=1800)
+    # Two success wordings: a real upload prints "上传文件成功", a
+    # rapid upload (秒传, content hash already on Baidu's servers)
+    # prints "秒传成功". Both mean the file is in place; the script
+    # verifies the exact size afterwards either way.
+    if "上传文件成功" not in out and "秒传成功" not in out:
+        raise BaiduError(f"baidu upload {local_path} did not confirm success")
+    return Path(local_path).name
+
+
+def find_share(folder):
+    """Reuse an existing permanent share for this folder, if any.
+
+    Safety net for a lost manifest: creating a second share for the
+    same folder would orphan the link already published on the site.
+    """
+    try:
+        out = run_baidu(["share", "list"])
+    except BaiduError:
+        return None
+    for line in out.splitlines():
+        if "pan.baidu.com/s/" not in line or "永久" not in line:
+            continue
+        tokens = line.split()
+        link = next((t for t in tokens
+                     if t.startswith("https://pan.baidu.com/s/")), None)
+        if not link:
+            continue
+        try:
+            li = tokens.index(link)
+            code = tokens[li + 1]
+            perm = tokens.index("永久")
+            path = " ".join(tokens[li + 3:perm])
+        except (ValueError, IndexError):
+            continue
+        if path == folder and code != ".":
+            return link.rstrip(), code
+    return None
+
+
+def share_folder(folder, code):
+    existing = find_share(folder)
+    if existing:
+        return existing
+    out = run_baidu(["share", "set", folder, "-p", code, "--period", "0", "-f"])
+    m = re.search(r"链接:\\s*(https://pan\\.baidu\\.com/s/\\S+)", out)
+    if not m:
+        raise BaiduError(f"baidu share set {folder} returned no link")
+    return m.group(1).rstrip(), code
+
+
+def remove_files(folder, names):
+    if not names:
+        return
+    # Same policy as the Baidu script: only delete files this script
+    # uploaded, inside the managed folders, after the new version is
+    # confirmed in place. Deletions go to Baidu's recycle bin and are
+    # recoverable.
+    run_baidu(["rm", *[f"{folder}/{n}" for n in names]])
+
+
+'''
+text = text[:start] + backend + text[end:]
+
+# --- checked_remote_file: verify by exact size via meta -------------------
+old_checked = '''def checked_remote_file(rows, name, size):
+    matches = [row for row in rows if row["name"] == name]
+    if len(matches) != 1 or matches[0].get("type") != "file":
+        raise BaiduError("Uploaded package was not uniquely confirmed in its directory")
+    remote_size = matches[0].get("size")
+    if type(remote_size) is not int or remote_size != size:
+        raise BaiduError("Uploaded package size was not confirmed")'''
+new_checked = '''def checked_remote_file(folder, name, size):
+    """Confirm the uploaded file exists with the exact published size.
+
+    `ls` only shows a rounded size (5.00MB), so the check goes through
+    `meta`, which reports exact bytes. (Server-side md5 may be wrong
+    after chunked upload; size is the reliable check here.)
+    """
+    remote_size = meta_size(f"{folder}/{name}")
+    if remote_size != size:
+        raise BaiduError("Uploaded package size was not confirmed")'''
+assert old_checked in text
+text = text.replace(old_checked, new_checked)
+text = text.replace("checked_remote_file(before, name, size)",
+                    "checked_remote_file(folder, name, size)")
+text = text.replace("checked_remote_file(after, name, size)",
+                    "checked_remote_file(folder, name, size)")
+
+# --- download fallback: mirror truncates, GitHub release is stable --------
+helpers = '''def github_release_url(key, name, version):
+    """The GitHub release asset URL for a MarcoMovie platform package."""
+    platform = ("windows" if key.startswith("windows-")
+                else "ios" if key == "ios14" else key)
+    return (f"https://github.com/Pilipala9919/MarcoMovie/releases/download/"
+            f"{platform}-v{version}/{name}")
+
+
+def download_with_fallback(key, source, local):
+    """Download a package, falling back to the GitHub release asset.
+
+    The per-platform feeds point some packages at the mirror
+    (marcotv.wlj9919.top/movie/...); that download truncates
+    intermittently through this machine's egress proxy (2026-12-04:
+    AppleTV and Lite both failed twice with a short read), while the
+    GitHub release download is stable. The fallback serves the exact
+    same file (same name/size/SHA-256, verified after download).
+    """
+    name, url, size, digest, version = source
+    try:
+        return download(url, local, size, digest)
+    except (BaiduError, OSError) as exc:
+        alt = github_release_url(key, name, version)
+        if alt == url:
+            raise
+        print(f"  feed download failed ({exc}); retrying from GitHub release")
+        return download(alt, local, size, digest)
+
+
+'''
+marker = "def checked_remote_file(folder, name, size):"
+assert marker in text
+text = text.replace(marker, helpers + marker, 1)
+old_preserve_dl = "    local = Path(tmpdir) / name\n    download(url, local, size, digest)"
+assert old_preserve_dl in text
+text = text.replace(old_preserve_dl,
+                    "    local = Path(tmpdir) / name\n"
+                    "    download_with_fallback(key, source, local)", 1)
+old_platform_dl = ("            print(f\"  downloading {url}\")\n"
+                   "            download(url, local, size, sha256)")
+assert old_platform_dl in text
+text = text.replace(old_platform_dl,
+                    "            print(f\"  downloading {url}\")\n"
+                    "            download_with_fallback(key, source, local)", 1)
+
+# --- iOS fingerprint: baidu manifest + code --------------------------------
+text = text.replace(
+    '    return {key: entry.get(key) for key in ("folder", "share_url", "file", "sha256", "version")}',
+    '    return {key: entry.get(key) for key in ("folder", "share_url", "code", "file", "sha256", "version")}')
+
+# --- sync_platform: share carries an extraction code -----------------------
+old_share = '''    share_url = entry.get("share_url")
+    if not share_url:
+        share_url = share_folder(folder)
+        print(f"  new permanent share link: {share_url}")
+    return {"folder": folder, "share_url": share_url, "file": name,
+            "version": version, "sha256": sha256}'''
+new_share = '''    share_url = entry.get("share_url")
+    code = entry.get("code")
+    if not share_url:
+        share_url, code = share_folder(folder, code or new_code())
+        print(f"  new permanent share link: {share_url} (code {code})")
+    return {"folder": folder, "share_url": share_url, "code": code, "file": name,
+            "version": version, "sha256": sha256}'''
+assert old_share in text
+text = text.replace(old_share, new_share)
+old_dry = '''        return entry or {"folder": folder, "share_url": None, "file": name,
+                         "version": version, "sha256": sha256}'''
+new_dry = '''        return entry or {"folder": folder, "share_url": None, "code": None,
+                         "file": name, "version": version, "sha256": sha256}'''
+assert old_dry in text
+text = text.replace(old_dry, new_dry)
+
+# --- iOS first run: no share yet -> normal path, not preserving -----------
+old_ios = '''    if key == "ios":
+        # iOS keeps the preserving upload flow, but prunes older versions
+        # once the current package is verified in place (2026-11-11: the
+        # folder had accumulated 0.5.17/0.5.18/0.5.19 alongside 0.5.21
+        # because the preserving path never deleted anything).'''
+new_ios = '''    if key == "ios" and manifest.get("ios", {}).get("share_url"):
+        # iOS keeps the preserving upload flow, but prunes older versions
+        # once the current package is verified in place (2026-11-11: the
+        # folder had accumulated 0.5.17/0.5.18/0.5.19 alongside 0.5.21
+        # because the preserving path never deleted anything).
+        # First run (no share yet): fall through to the normal path,
+        # which creates the folder and its permanent share.'''
+assert old_ios in text
+text = text.replace(old_ios, new_ios)
+
+# --- sanity -----------------------------------------------------------------
+assert "Quark" not in text and "quark" not in text, "leftover quark reference"
+assert "BaiduError" in text and "pan.baidu.com" in text
+assert "validate_profile_shape" not in text and "safe_cli_failure" not in text
+DST.write_text(text, encoding="utf-8", newline="\n")
+print(f"wrote {DST} ({len(text.splitlines())} lines)")

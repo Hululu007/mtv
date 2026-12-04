@@ -1,0 +1,186 @@
+{
+  "ios14": {
+    "folder": "/MarcoMovie/iOS14",
+    "share_url": "https://pan.baidu.com/s/1HqDyU3IJ1nIqNOLYTOFZgQ?pwd=4fe8",
+    "code": "4fe8",
+    "file": "MarcoMovie-0.8.0-ios14-unsigned.ipa",
+    "version": "0.8.0",
+    "sha256": "2cb72e658d0ce5ed1711b0d90c33ec04fee0456150437e5c9ba8cbb0b156efc5"
+  },
+  "wp-pet-panda": {
+    "folder": "/MarcoTV/壁纸-熊猫",
+    "share_url": "https://pan.baidu.com/s/1iBWgJZH9nLyC-t1FDiM31Q?pwd=y4p6",
+    "code": "y4p6",
+    "file": "Panda_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "bbed7d9f87bc26a4f73068bc9589f43c8d832f0f57a79ddd173b406c1e30c14f"
+  },
+  "wp-pet-alaskan": {
+    "folder": "/MarcoTV/壁纸-阿拉斯加",
+    "share_url": "https://pan.baidu.com/s/1BvPVkfYu4_u7STEvpMeYZA?pwd=wu6q",
+    "code": "wu6q",
+    "file": "AlaskanMalamute_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "e55151de7819c53324e6abd7c2e0d0c7a7448ac286a84473465848dd1a599237"
+  },
+  "wp-pet-westie": {
+    "folder": "/MarcoTV/壁纸-西高地",
+    "share_url": "https://pan.baidu.com/s/1aqQmCex1hwt9iAftMTgIVA?pwd=c4ax",
+    "code": "c4ax",
+    "file": "Westie_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "dd81d16517c23b590b47cd09ab9659f9a476d3bc66144f354c51091e635b0a09"
+  },
+  "wp-pet-black-shiba": {
+    "folder": "/MarcoTV/壁纸-黑豆柴",
+    "share_url": "https://pan.baidu.com/s/1yny47mGWZvBfRNc6oWwP7A?pwd=f7xt",
+    "code": "f7xt",
+    "file": "BlackMameShiba_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "8b1345f447a4e29cea1bf208f3585c5df1f26ba71487083747479cb14bc88eb7"
+  },
+  "wp-pet-brown-shiba": {
+    "folder": "/MarcoTV/壁纸-浅棕豆柴",
+    "share_url": "https://pan.baidu.com/s/1LteFezXyA481gX5Jk9ik2A?pwd=6bxm",
+    "code": "6bxm",
+    "file": "BrownMameShiba_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "3aa3190516626c2f53ce8154179985a851f86175d210a7ae9ab21bc778dbfe96"
+  },
+  "tv": {
+    "folder": "/MarcoTV/电视版",
+    "share_url": "https://pan.baidu.com/s/1EtaYNIGyjJlLGqvCaE5lRQ?pwd=qaw5",
+    "code": "qaw5",
+    "file": "MarcoTV-0.22.2.apk",
+    "version": "0.22.2",
+    "sha256": "f9b25898bee67a2527e6d2ed365a50e555d44f05a8c92e6ef37fc1ff285000cb"
+  },
+  "tv-lite": {
+    "folder": "/MarcoTV/Lite版",
+    "share_url": "https://pan.baidu.com/s/1dkbQmQc2b_6xRzjqS686vA?pwd=dftf",
+    "code": "dftf",
+    "file": "MarcoTV-Lite-0.1.2.apk",
+    "version": "0.1.2",
+    "sha256": "ea06ef9ca03cfd792ec3be37f85e5d4a356f3120cc7a63ea19e7cde98837d576"
+  },
+  "android-tv": {
+    "folder": "/MarcoMovie/电视版",
+    "share_url": "https://pan.baidu.com/s/1-QoTi6SB6kgROyUp4uKk2g?pwd=5dc7",
+    "code": "5dc7",
+    "file": "MarcoMovie-0.7.3-android-tv.apk",
+    "version": "0.7.3",
+    "sha256": "ad216aefe94ed27a3d4af1a804614fdb34f27408eee1ae565db3c97f81c1ce3b"
+  },
+  "android-mobile": {
+    "folder": "/MarcoMovie/手机版",
+    "share_url": "https://pan.baidu.com/s/17ZJU3P6aok-3Rm5vBwsa0Q?pwd=ber2",
+    "code": "ber2",
+    "file": "MarcoMovie-0.7.11-android-mobile.apk",
+    "version": "0.7.11",
+    "sha256": "c39a9543639df6277c5aaffd72b466ba9acae194d33b47ef831740eeca6de61e"
+  },
+  "ios": {
+    "folder": "/MarcoMovie/iOS",
+    "share_url": "https://pan.baidu.com/s/1rj7ew3mFNk-JewosYWb4Jw?pwd=ic9r",
+    "code": "ic9r",
+    "file": "MarcoMovie-0.8.0-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.0",
+    "sha256": "a402bef9f0e2088090c308f588563d2b196780db3ce1eead7b1c1f3c7536e0dc"
+  },
+  "harmonyos": {
+    "folder": "/MarcoMovie/鸿蒙版",
+    "share_url": "https://pan.baidu.com/s/1T0qE-9AX2rqvUQtVWIdNIg?pwd=hpgj",
+    "code": "hpgj",
+    "file": "MarcoMovie-0.2.0-harmonyos-universal.hap",
+    "version": "0.2.0",
+    "sha256": "50d233afed711f1adc7f39ee2c7714ecd0e3822f9e81e2ab887266865c6afd04"
+  },
+  "windows-setup": {
+    "folder": "/MarcoMovie/Windows安装版",
+    "share_url": "https://pan.baidu.com/s/1hj9IEgNkwYkqlkdxS0fSDw?pwd=q728",
+    "code": "q728",
+    "file": "MarcoMovie-0.7.5-windows-x64-setup.exe",
+    "version": "0.7.5",
+    "sha256": "afbafe63d229ff449a380feca4545fe56c8177526488c52a5cf471862f2fe189"
+  },
+  "macos": {
+    "folder": "/MarcoMovie/macOS",
+    "share_url": "https://pan.baidu.com/s/1OwxUz2c67PkuddFk0NuXmQ?pwd=8h73",
+    "code": "8h73",
+    "file": "MarcoMovie-0.7.3-macos-desktop.zip",
+    "version": "0.7.3",
+    "sha256": "7dcb65229dc63d1024a85c2834bbed8607a223cf6ddf26fa951a9c6639459a04"
+  },
+  "appletv": {
+    "folder": "/MarcoMovie/AppleTV",
+    "share_url": "https://pan.baidu.com/s/1L7rwawBdd9ZJVHRbr2zOnA?pwd=75j3",
+    "code": "75j3",
+    "file": "MarcoMovie-0.2.0-tvos-appletv-unsigned.ipa",
+    "version": "0.2.0",
+    "sha256": "82f8d74a90c95f803553644f432b026f50e606d1818a7d3d4868ceafe98433af"
+  },
+  "windows-zip": {
+    "folder": "/MarcoMovie/Windows绿色版",
+    "share_url": "https://pan.baidu.com/s/1MV4aEnKNsh_6Qg1Pwsai6A?pwd=53e4",
+    "code": "53e4",
+    "file": "MarcoMovie-0.7.5-windows-x64-portable.zip",
+    "version": "0.7.5",
+    "sha256": "c757ce175441300cea7997986031c233254b136b02e90e2758f595813c7e5f24"
+  },
+  "android-lite": {
+    "folder": "/MarcoMovie/轻量版",
+    "share_url": "https://pan.baidu.com/s/1B2uU_tVBi2x6lgKX37RClA?pwd=5de4",
+    "code": "5de4",
+    "file": "MarcoMovie-0.5.12-android-lite.apk",
+    "version": "0.5.12",
+    "sha256": "b4ee02d6a6d4aaa9753672ed5d0b5cfa43f7814ae66de0d243a4030f791d4a56"
+  },
+  "wp-squirrel": {
+    "folder": "/MarcoTV/壁纸-顽皮小松鼠",
+    "share_url": "https://pan.baidu.com/s/187KCOsQSCwiqCx4MJyu3Zw?pwd=ubd9",
+    "code": "ubd9",
+    "file": "pixar-squirrel-4k60.mp4",
+    "version": null,
+    "sha256": "913f791258e21e4ffb89f60c8cb9aaf58b519941e771c20a94d29b26894e7f61"
+  },
+  "wp-puppy": {
+    "folder": "/MarcoTV/壁纸-招手小奶狗",
+    "share_url": "https://pan.baidu.com/s/1G0Xu1ojGsPpwF32guw_10g?pwd=kwbm",
+    "code": "kwbm",
+    "file": "pixar-puppy-4k60.mp4",
+    "version": null,
+    "sha256": "caffca8b6c1cb4cb639ccc52c23c18f60a95fb7239ca0c9b89691ef5986f2740"
+  },
+  "wp-penguin": {
+    "folder": "/MarcoTV/壁纸-害羞小企鹅",
+    "share_url": "https://pan.baidu.com/s/1H5YdGNmBWmdFZVYyF8gswQ?pwd=a4yz",
+    "code": "a4yz",
+    "file": "pixar-penguin-4k60.mp4",
+    "version": null,
+    "sha256": "2e3ad375c721e0e2216b010324a18d9ef98875f73e1d47cd855c98f3c3650638"
+  },
+  "wp-black-cat": {
+    "folder": "/MarcoTV/壁纸-乖巧小黑猫",
+    "share_url": "https://pan.baidu.com/s/17AC3Rx_L-iBQb9ZdZ2m74A?pwd=pcaa",
+    "code": "pcaa",
+    "file": "pixar-black-cat-4k60.mp4",
+    "version": null,
+    "sha256": "d4e69b4acbc4172aa5a500bcd66836fbc0f66e863fc1fff171a416b303b7ae10"
+  },
+  "wp-tabby-cat": {
+    "folder": "/MarcoTV/壁纸-五花肉",
+    "share_url": "https://pan.baidu.com/s/1C7q91ltIaxHljWUoTosX-Q?pwd=d295",
+    "code": "d295",
+    "file": "pixar-tabby-cat-4k60.mp4",
+    "version": null,
+    "sha256": "6c4e0afbed3b095e3774366ebebd9f2e67411cba17ae82f0b221d42288f54d81"
+  },
+  "wp-pet-golden": {
+    "folder": "/MarcoTV/壁纸-金毛",
+    "share_url": "https://pan.baidu.com/s/1pW4gpN3W8OivfGPLEHNhdA?pwd=3zzw",
+    "code": "3zzw",
+    "file": "GoldenRetriever_4K60_Loop_HEVC.mp4",
+    "version": null,
+    "sha256": "ddfc16b3cf80b069cb9ce22caf43cec33c1de129a53ff9c6ba2a3a3dc2f107dc"
+  }
+}
