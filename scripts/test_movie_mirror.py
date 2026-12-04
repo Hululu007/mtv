@@ -314,7 +314,8 @@ class MirrorTests(unittest.TestCase):
         self.assertIn('class="btn btn-half"', m.quark_button('android-tv', {'android-tv': 'https://pan.quark.cn/s/abc'}, half=True))
         self.assertEqual(m.baidu_button('android-tv', {}), '')
         self.assertIn('>百度下载</a>', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}))
-        self.assertIn('百度提取码：ab12', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}))
+        self.assertIn('class="btn btn-half"', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}, half=True))
+        self.assertNotIn('百度提取码', m.baidu_button('android-tv', {'android-tv': ('https://pan.baidu.com/s/baidu1?pwd=ab12', 'ab12')}))
 
     def test_quark_buttons_render_from_manifest(self):
         links = {'android-tv': 'https://pan.quark.cn/s/tv123',
@@ -346,8 +347,9 @@ class MirrorTests(unittest.TestCase):
         self.assertIn('1.2 MB', page)
         self.assertIn('a' * 64, page)
         self.assertIn('<a class="btn btn-half" href="https://pan.quark.cn/s/tv123" target="_blank" rel="noopener">夸克下载</a>', page)
-        self.assertIn('href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
-        self.assertIn('百度提取码：ab12', page)
+        self.assertIn('<a class="btn btn-half" href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
+        self.assertNotIn('baidu-code', page)
+        self.assertNotIn('百度提取码', page)
 
     def test_platform_feed_override_platform_card_new_schema(self):
         # The iOS feed uses the new single-package shape (0.5.6).
@@ -400,9 +402,9 @@ class MirrorTests(unittest.TestCase):
         self.assertNotIn('>下载手机版</a>', page)
 
     def test_baidu_buttons_render_from_manifest(self):
-        # 2026-12-05: every card also carries a Baidu button (permanent
-        # share with ?pwd=) and the extraction code under it; the Quark
-        # button shrinks to half width so the two sit side by side.
+        # 2026-12-05: every card also carries a Baidu button identical to
+        # the Quark button (permanent share with ?pwd=, code never shown);
+        # both shrink to half width so the two sit side by side.
         self.add_asset('MarcoMovie-0.4.12-mobile.apk', b'mobile fixture')
         links = {'android-tv': 'https://pan.quark.cn/s/tv123',
                  'android-mobile': 'https://pan.quark.cn/s/mo456'}
@@ -411,13 +413,12 @@ class MirrorTests(unittest.TestCase):
         with patch.object(m, 'load_quark_links', return_value=links), patch.object(m, 'load_baidu_links', return_value=baidu):
             self.sync()
         page = (self.out / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
-        self.assertIn('<span class="baidu-code">百度提取码：ab12</span>', page)
-        self.assertIn('href="https://pan.baidu.com/s/baidu2?pwd=cd34" target="_blank" rel="noopener">百度下载</a>', page)
-        self.assertIn('<span class="baidu-code">百度提取码：cd34</span>', page)
+        self.assertIn('<a class="btn btn-half" href="https://pan.baidu.com/s/baidu1?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', page)
+        self.assertIn('<a class="btn btn-half" href="https://pan.baidu.com/s/baidu2?pwd=cd34" target="_blank" rel="noopener">百度下载</a>', page)
         self.assertIn('<a class="btn btn-half" href="https://pan.quark.cn/s/tv123" target="_blank" rel="noopener">夸克下载</a>', page)
-        self.assertIn('.dl .btn-baidu{', page)
-        self.assertIn('.dl .baidu-code{', page)
+        self.assertNotIn('btn-baidu', page)
+        self.assertNotIn('baidu-code', page)
+        self.assertNotIn('百度提取码', page)
 
     def test_download_buttons_are_quark_and_baidu(self):
         # 2026-11-17 policy, extended 2026-12-05: mirror files stay hosted
@@ -441,7 +442,7 @@ class MirrorTests(unittest.TestCase):
         self.assertIn('https://pan.quark.cn/s/mo456', page)
         self.assertIn('https://pan.baidu.com/s/baidu1?pwd=ab12', page)
         self.assertIn('https://pan.baidu.com/s/baidu2?pwd=cd34', page)
-        self.assertIn('百度提取码：ab12', page)
+        self.assertNotIn('百度提取码', page)
         self.assertTrue((self.out / 'MarcoMovie-0.4.12-preview.apk').exists())
         self.assertTrue((self.out / 'MarcoMovie-0.4.12-mobile.apk').exists())
 

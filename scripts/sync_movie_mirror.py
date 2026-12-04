@@ -186,17 +186,11 @@ PAGE_CSS = """
   .dl:nth-child(3n+2) .btn::after{animation-delay:.55s}
   .dl:nth-child(3n+3) .btn::after{animation-delay:1.1s}
   .dl .btn:hover{background:var(--accent-hover);text-decoration:none;transform:translateY(-1px)}
-  /* Two buttons side by side: the Quark button shrinks to half width
-     (btn-half) when a Baidu button is present; the Baidu button is a
-     ghost button without the shine sweep. */
+  /* Two buttons side by side: when both are present each takes the
+     half-width class (btn-half); the Baidu button is identical to the
+     Quark button — same filled style with the shine sweep. The Baidu
+     URL carries ?pwd= so the extraction code is never shown. */
   .dl .btn-half{display:inline-block;width:calc(50% - 5px);vertical-align:top}
-  .dl .btn-baidu{
-    display:inline-block;width:calc(50% - 5px);vertical-align:top;margin-top:16px;
-    padding:11px 20px;font-size:15px;font-weight:600;text-align:center;text-decoration:none;
-    border:1px solid rgba(255,255,255,.28);color:var(--text);border-radius:999px;
-    transition:background .2s ease,transform .2s ease,border-color .2s ease}
-  .dl .btn-baidu:hover{border-color:rgba(255,255,255,.55);text-decoration:none;transform:translateY(-1px)}
-  .dl .baidu-code{display:block;margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
   @media (prefers-reduced-motion:reduce){.dl .btn::after{animation:none}}
   .package-check{margin-top:16px;font-size:13px;color:var(--muted)}
   .package-check summary{cursor:pointer;list-style:none;color:var(--muted)}
@@ -436,19 +430,20 @@ def quark_button(key, links, half=False):
             f'target="_blank" rel="noopener">夸克下载</a>')
 
 
-def baidu_button(key, links):
-    """A Baidu download button + extraction code for one card, or ''.
+def baidu_button(key, links, half=False):
+    """A Baidu download button for one card, or ''.
 
-    The share URL carries ?pwd= so the code is pre-filled; the code is
-    still shown under the button for visitors who open the bare link.
+    Identical to the Quark button: same filled style with the shine
+    sweep. The share URL carries ?pwd= so the extraction code is
+    pre-filled and never shown on the page.
     """
     entry = links.get(key) if links else None
     if not entry:
         return ""
-    url, code = entry
-    return (f' <a class="btn-baidu" href="{html.escape(url, quote=True)}" '
-            f'target="_blank" rel="noopener">百度下载</a>\n'
-            f'        <span class="baidu-code">百度提取码：{html.escape(code)}</span>')
+    url, _code = entry
+    cls = 'btn btn-half' if half else 'btn'
+    return (f' <a class="{cls}" href="{html.escape(url, quote=True)}" '
+            f'target="_blank" rel="noopener">百度下载</a>')
 
 
 def platform_feed_override(output, key):
@@ -819,11 +814,14 @@ def sync(output):
         # exactly one "N MB", one SHA-256, one .sha256 checksum link
         # carrying the package filename, and the version in the
         # package-version span. The two download buttons (Quark + Baidu)
-        # are sibling <a> elements and the Baidu extraction code is a
-        # plain <span>: none of them may contain a size, a SHA-256 or a
-        # package filename, or the patcher counts break.
-        bbutton = baidu_button(platform_key, baidu_links)
-        qbutton = quark_button(platform_key, quark_links, half=bool(bbutton))
+        # are sibling <a> elements with identical classes: none of them
+        # may contain a size, a SHA-256 or a package filename, or the
+        # patcher counts break. No extraction code is shown anywhere;
+        # the Baidu URL carries ?pwd=.
+        has_baidu = bool(baidu_links.get(platform_key)) if baidu_links else False
+        has_quark = bool(quark_links.get(platform_key)) if quark_links else False
+        bbutton = baidu_button(platform_key, baidu_links, half=has_quark)
+        qbutton = quark_button(platform_key, quark_links, half=has_baidu)
         button_lines = ''
         if qbutton:
             button_lines += f'        {qbutton.strip()}\n'
@@ -900,7 +898,7 @@ def sync(output):
 <main>
   <section class="util" id="download">
     <h2 class="reveal">下载与安装</h2>
-    <p class="intro reveal" style="--d:0.1s">安装包同时托管在本站镜像；夸克下载跳转至夸克网盘，百度下载跳转至百度网盘（提取码见按钮下方）。校验值以 GitHub Release 为准。</p>
+    <p class="intro reveal" style="--d:0.1s">安装包同时托管在本站镜像；夸克下载跳转至夸克网盘，百度下载跳转至百度网盘。校验值以 GitHub Release 为准。</p>
     {platforms_note}
     <div class="dl-grid reveal" style="--d:0.3s">
 {''.join(download_cards)}

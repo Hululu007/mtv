@@ -159,15 +159,15 @@ class PackageTests(unittest.TestCase):
         self.assertIn('href="https://pan.quark.cn/s/tvosshare1" target="_blank" rel="noopener">夸克下载</a>', upgraded)
 
     def test_baidu_button_survives_sync_and_quark_rewrite_uses_half_width(self):
-        # 2026-12-05: a card that already has a Baidu button keeps it (and
-        # its extraction code) through a sync, and a Quark button rewritten
-        # from a mirror link takes the half-width class so the two buttons
-        # still sit side by side.
+        # 2026-12-05: a card that already has a Baidu button keeps it
+        # through a sync, and a Quark button rewritten from a mirror link
+        # takes the half-width class so the two buttons still sit side
+        # by side. No extraction code is shown anywhere.
         page = self.page.replace(
             '<a href="https://pan.quark.cn/s/fixture">下载</a><a href="MarcoMovie-0.5.0-ios-unsigned.ipa.sha256">',
             '<a class="btn" href="https://marcotv.wlj9919.top/movie/MarcoMovie-0.5.0-ios-unsigned.ipa">镜像直链下载</a> '
-            '<a class="btn-baidu" href="https://pan.baidu.com/s/baidufix?pwd=ab12" target="_blank" rel="noopener">百度下载</a>'
-            '<span class="baidu-code">百度提取码：ab12</span><a href="MarcoMovie-0.5.0-ios-unsigned.ipa.sha256">')
+            '<a class="btn btn-half" href="https://pan.baidu.com/s/baidufix?pwd=ab12" target="_blank" rel="noopener">百度下载</a>'
+            '<a href="MarcoMovie-0.5.0-ios-unsigned.ipa.sha256">')
         (self.out / 'index.html').write_text(page, encoding='utf-8')
         scripts_dir = self.out.parent / 'scripts'
         scripts_dir.mkdir(exist_ok=True)
@@ -177,8 +177,9 @@ class PackageTests(unittest.TestCase):
         result = m.patch_card(page, 'ios-unsigned.ipa', package,
                               quark_url='https://pan.quark.cn/s/iosshare1')
         self.assertIn('<a class="btn btn-half" href="https://pan.quark.cn/s/iosshare1" target="_blank" rel="noopener">夸克下载</a>', result)
-        self.assertIn('<a class="btn-baidu" href="https://pan.baidu.com/s/baidufix?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', result)
-        self.assertIn('<span class="baidu-code">百度提取码：ab12</span>', result)
+        self.assertIn('<a class="btn btn-half" href="https://pan.baidu.com/s/baidufix?pwd=ab12" target="_blank" rel="noopener">百度下载</a>', result)
+        self.assertNotIn('baidu-code', result)
+        self.assertNotIn('百度提取码', result)
 
     def test_named_windows_card_preserves_the_installed_client_updater(self):
         names = ['MarcoMovie-0.5.1-windows-x64-setup.exe', 'MarcoMovie-0.5.1-windows-x64-portable.zip',
