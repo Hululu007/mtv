@@ -580,7 +580,7 @@ def sync_preserving_files(key, folder, source, manifest, tmpdir, dry_run, prune=
     entry = manifest.get(key, {})
     share = urlsplit(entry.get("share_url") or "")
     if (folder != MOVIE_FOLDERS[key] or entry.get("folder") != folder
-            or share.scheme != "https" or share.netloc != "pan.baidu.cn"
+            or share.scheme != "https" or share.netloc != "pan.baidu.com"
             or not re.fullmatch(r"/s/[A-Za-z0-9_-]+", share.path)):
         raise BaiduError("Keep-old mode requires the existing managed folder and permanent share")
     if dry_run:

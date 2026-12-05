@@ -21,6 +21,11 @@ text = text.replace("sync_quark.py", "sync_baidu.py")
 text = text.replace("QuarkError", "BaiduError")
 text = text.replace("Quark", "Baidu")
 text = text.replace("quark", "baidu")
+# The blanket rename above turns pan.quark.cn into pan.baidu.cn, but
+# Baidu share links live on pan.baidu.com (2026-12-05: the .cn host
+# broke the iOS preserving path in the workflow run — every real share
+# failed the guard). Fix the host explicitly.
+text = text.replace("pan.baidu.cn", "pan.baidu.com")
 # The docstring's Requires paragraph is rewritten below (it still says
 # "baidu CLI ... jar file ... Node ... web API using the saved cookies").
 
