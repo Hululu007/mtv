@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.11",
-  "versionCode": 111,
+  "versionName": "0.7.15",
+  "versionCode": 115,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.11\n\n适用于 Android 6 及以上，版本代码 111。可覆盖升级此前的手机版。\n\n- 横屏点播时，按系统返回或点播放器左上角箭头，会回到同一集的竖屏小窗，接着原线路和进度播放。\n- 小窗与全屏播放器已移除解析、缓冲、重连和自动续播提示。遇到播放失败时仍可查看原因并重试。\n- 云盘中心的扩展网盘改用与夸克、百度一致的卡片。根据网盘支持情况提供扫码或打开官方 App 的登录入口。改进订阅线路读取已登录网盘账号、识别带编号的线路名称以及读取中断后重取地址的流程。\n- 播放页的弹幕设置可向下滚动。发现页和收藏明信片使用项目品牌标识。\n- 修复部分插件返回首页时重复挂载视图造成的闪退（#174）。聚合搜索按每页最多 24 个结果展示，并在同一次搜索中复用片名排序结果，降低大量结果同时显示时的内存压力（#186）。\n\n已知限制：《可能的爱》的 UC「优汐无限1」在真机测试中仍返回占位文件，播放器提供官方分享入口。其余网盘的验证也只覆盖已实测的线路。\n\n构建提交 `b512f1d459a8dd8d7aa7c42d7acb0027a4ddc6d9`。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.11/MarcoMovie-0.7.11-android-mobile.apk",
-  "size": 101527731,
-  "sha256": "c39a9543639df6277c5aaffd72b466ba9acae194d33b47ef831740eeca6de61e",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.11-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.15\n\n适用于 Android 6 及以上，版本代码 115。可覆盖升级此前的手机版并保留本地配置与收藏。\n\n- **杜比视界 Profile 5 零帧 GPU 色彩还原与无缝接续**：针对杜比视界 Profile 5 偏色问题，支持提前识别并直通 `libmpv` 内置 `DolbyVision_P5_IPT.glsl` GPU 着色器，首帧即可输出正常色彩；竖屏小窗与全屏之间切换支持实时接续，无需重新加载；新增夸克网盘 `.iso` 蓝光原盘本地代理挂载（支持 UDF 2.50 / ISO-9660）及已授权百度网盘 Pan 文件适配器，优化网盘解析超时与异常恢复。\n- **全屏透明艺术字水印**：播放页新增透明艺术字（ClearLogo）水印，支持「常显 / 渐隐 / 不显」模式、「左上角 / 左下角 / 右下角」位置及 `50%–180%` 滑轨线性缩放与 16:9 实时预览；可在全屏「更多工具 → 显示与浮窗 → 透明艺术字」或「设置 → 播放」中随时调节。\n- **多层级「更多工具」与悬浮窗体验升级**：全屏「更多工具」重新归纳为「画面与音频」「显示与浮窗」「播放与扩展」三组多层级页面，支持返回上级；小悬浮窗新增一键关闭全部状态信息（含电量）总开关，全屏更多工具补齐电量独立开关，并支持悬浮信息随控栏自动隐藏（#243）；设置与工具开关统一升级为 iOS 风格胶囊开关。\n- **艺术字英雄页与多形态连续性**：升级 TMDB 简体中文优先 ClearLogo 与多档背景图解析、液态玻璃沉浸视觉，完善手机、平板与折叠屏（展开态、书本态、悬停帐篷态）布局与播放连续性。\n- **近期问题修复与搜索/更新优化**：\n  - 全屏与小窗播放补齐全局跳过片头/片尾兜底配置（#240）；\n  - 修复部分 AList / JAR 插件返回不可变列表导致的异常（#237）；\n  - 修复高屏插件授权弹窗在小屏无法滚动（#246）及网盘扫码弹窗二维码静区与提示文字重叠（#224）；\n  - 优化聚合搜索翻页、流式加载防卡顿与退出保留结果，确认片源后自动搜索并使「勾选片源」与「一键全搜」互斥；应用更新页支持持久化切换「镜像站优先 ↔ GitHub 优先」下载线路（#214）。\n\n构建提交 `1167c5ac087c8d851a12c06dac15972d11dc1366`。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.15/MarcoMovie-0.7.15-android-mobile.apk",
+  "size": 101675271,
+  "sha256": "3f44c4f8e1945845f9cdd5f1d98066a2143b36619832cc3d1ca3428c3b97e5dc",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.15-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.11-android-mobile.apk": {
-      "size": 101527731,
-      "sha256": "c39a9543639df6277c5aaffd72b466ba9acae194d33b47ef831740eeca6de61e",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.11/MarcoMovie-0.7.11-android-mobile.apk"
+    "MarcoMovie-0.7.15-android-mobile.apk": {
+      "size": 101675271,
+      "sha256": "3f44c4f8e1945845f9cdd5f1d98066a2143b36619832cc3d1ca3428c3b97e5dc",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.15/MarcoMovie-0.7.15-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.11"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.15"
 }
