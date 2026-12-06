@@ -67,9 +67,9 @@
     "folder": "/MarcoMovie/电视版",
     "share_url": "https://pan.baidu.com/s/1-QoTi6SB6kgROyUp4uKk2g?pwd=5dc7",
     "code": "5dc7",
-    "file": "MarcoMovie-0.7.5-android-tv.apk",
-    "version": "0.7.5",
-    "sha256": "5db73ca836165e9b1a4379a99b0e8ffa26f93d76ba2003ba6ce0e497b4c23b8c"
+    "file": "MarcoMovie-0.7.6-android-tv.apk",
+    "version": "0.7.6",
+    "sha256": "8abf16117ed08aea7190923d54930a3f2c3b4c9e15b27f1f0d0d3a3eb7ac4ebb"
   },
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
