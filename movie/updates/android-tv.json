@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.7.6",
-  "versionCode": 118,
+  "versionName": "0.7.10",
+  "versionCode": 122,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 电视 / 盒子 0.7.6\n\n版本代码 118，已有电视版用户可覆盖升级。\n\n- **片名艺术字**　优先查找简体中文艺术字。仅当大陆片名沿用发行方英文名时，才选用英文艺术字。有中文译名且找不到合适图片时，显示文字片名。\n- **暂停屏保**　在「设置 → 播放」新增「暂停时允许屏保」，默认开启。关闭后，暂停画面会保持亮屏。\n- **搜索键盘**　遥控器在拼音、字母和数字键盘上左右移动或长按到行末时，键盘保持展开。焦点离开整张输入卡片后才会收起。\n- **本地片源**　在「设置 → 片源与直播 → 导入订阅」可从电视存储、U 盘或手机扫码批量添加 ZIP、Python 脚本和 JSON 配置。不同包可以各自使用同名依赖，单个无效文件不影响同批其他文件。\n- **AList 文件夹**　挂载目录和子目录卡片显示实际名称，进入下一级后可按返回键回到上一级。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.6/MarcoMovie-0.7.6-android-tv.apk",
-  "size": 57613128,
-  "sha256": "8abf16117ed08aea7190923d54930a3f2c3b4c9e15b27f1f0d0d3a3eb7ac4ebb",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.6-android-tv.apk",
+  "notes": "# Marco Movie Android 电视 / 盒子 0.7.10\r\n\r\n版本代码 122，支持原正式电视版覆盖升级。最低 Android 6.0，提供 32 位 ARM 安装包。\r\n\r\n- **桌面横图标**　普通启动入口与 Leanback 入口均提供 16:9 横图，以兼容从应用图标读取横幅的电视桌面。已在小米电视验证系统能读取两个入口的横图，TCL 灵控桌面的实际显示待实机确认。\r\n- **搜索键盘**　切换拼音、字母和数字时保持输入区焦点。遥控器在键盘内左右移动不会收起输入卡片，焦点离开卡片时收起。\r\n- **播放器**　更新至 Media3 1.10.0，缩短直连视频的启动等待。离开播放器时释放解码器，切换回来可恢复原播放进度和暂停状态。已在小米电视上用同片源验证 1080p、4K 和应用切换。部分 4K 片源在带宽波动时仍可能缓冲。\r\n- **选集与快进**　播放器工具栏的选集菜单遵循分集详情卡开关。快进预览支持更多可按字节读取的直连 MP4、M4V 和 MKV，包括部分带签名参数或播放请求头的片源。\r\n- **片源与同步**　修复部分 AList JAR 插件进入详情报错，以及 WebDAV 同步覆盖媒体库字段的问题。改善部分伪装扩展名的视频识别与夸克线路缓冲。\r\n- **片名艺术字**　优化简体中文艺术字匹配，并为沿用发行方英文片名的剧集保留可用的英文艺术字。\r\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.10/MarcoMovie-0.7.10-android-tv.apk",
+  "size": 58096718,
+  "sha256": "f956dff73a441a3c3f22f7ed909c27b89c62a0f1797172393805b98d4cc8a0ce",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.10-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.7.6-android-tv.apk": {
-      "size": 57613128,
-      "sha256": "8abf16117ed08aea7190923d54930a3f2c3b4c9e15b27f1f0d0d3a3eb7ac4ebb",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.6/MarcoMovie-0.7.6-android-tv.apk"
+    "MarcoMovie-0.7.10-android-tv.apk": {
+      "size": 58096718,
+      "sha256": "f956dff73a441a3c3f22f7ed909c27b89c62a0f1797172393805b98d4cc8a0ce",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.10/MarcoMovie-0.7.10-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.6"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.10"
 }
