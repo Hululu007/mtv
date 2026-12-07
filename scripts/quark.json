@@ -16,9 +16,9 @@
   "ios": {
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.quark.cn/s/88f59851a6f7",
-    "file": "MarcoMovie-0.8.0-ios-iphone-ipad-unsigned.ipa",
-    "version": "0.8.0",
-    "sha256": "a402bef9f0e2088090c308f588563d2b196780db3ce1eead7b1c1f3c7536e0dc"
+    "file": "MarcoMovie-0.8.7-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.7",
+    "sha256": "0c74dcf81f52cc56908c97ff2d3e62aef0f09f717c70e27f3a28787b5d05069c"
   },
   "windows-setup": {
     "folder": "/MarcoMovie/Windows安装版",
@@ -114,9 +114,9 @@
   "ios14": {
     "folder": "/MarcoMovie/iOS14",
     "share_url": "https://pan.quark.cn/s/ec14fc783349",
-    "file": "MarcoMovie-0.8.0-ios14-unsigned.ipa",
-    "version": "0.8.0",
-    "sha256": "2cb72e658d0ce5ed1711b0d90c33ec04fee0456150437e5c9ba8cbb0b156efc5"
+    "file": "MarcoMovie-0.8.7-ios14-unsigned.ipa",
+    "version": "0.8.7",
+    "sha256": "cd78f9ef90a9fb345e256033cfad2dc1df307e65d546c2a0dbb51ba4ca8cab37"
   },
   "wp-pet-golden": {
     "folder": "/MarcoTV/壁纸-金毛",
