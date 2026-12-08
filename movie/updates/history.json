@@ -2,6 +2,30 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.7.13",
+      "version": "0.7.13",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-08T05:43:40Z",
+      "prerelease": false,
+      "target_commitish": "08f2dc57798f5a30ae49b111dcf1a9fb9cd4f228",
+      "notes": "# Marco Movie Android 电视 / 盒子 0.7.13\r\n\r\n版本代码 125，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 修复 MPV 播放时打开「字幕 / 音轨」菜单可能导致电视无响应的问题。轨道信息由后台读取，菜单使用最近一次取得的轨道列表。\r\n- 将音轨与字幕切换交给 MPV 后台处理，遥控器和界面无需等待引擎返回。\r\n- 保留 0.7.12 的直播连续切台与 ANR 日志改进。\r\n\r\n海信 E8N 提供的两份堆栈均指向打开菜单时同步查询 MPV 轨道列表。该机型仍待回测。\r\n\n小米 MiTV-ASTP0 已实测双音轨和内嵌字幕。在 MPV 后台操作挂起期间，菜单正常打开，解除挂起后音轨选择、字幕关闭及重新选择均成功。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.13"
+    },
+    {
+      "tag": "android-tv-v0.7.12",
+      "version": "0.7.12",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-08T05:37:35Z",
+      "prerelease": false,
+      "target_commitish": "84418f8cd5943e94658904caea1a38bfebb69e25",
+      "notes": "# Marco Movie Android 电视 / 盒子 0.7.12\r\n\r\n版本代码 124，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 缓解快速连续切台造成的卡顿。连续按遥控器频道键时合并中间切换，直接打开最终选中的频道。\r\n- Android 提供主线程堆栈时，电视端按阻塞帧生成 ANR 指纹。系统未返回堆栈时，报告会明确标注。\r\n\r\n[海信 VIDAA 无响应报告 #260](https://github.com/Pilipala9919/MarcoMovie/issues/260) 只包含系统退出原因，仍需在原设备确认触发路径。\r\n\n小米 MiTV-ASTP0 已通过覆盖升级、四次系统播放器测试频道打开、连续三次频道键切换及相反方向按键回归。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.12"
+    },
+    {
       "tag": "ios-v0.8.8",
       "version": "0.8.8",
       "platforms": [

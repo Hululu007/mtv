@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.7.11",
-  "versionCode": 123,
+  "versionName": "0.7.13",
+  "versionCode": 125,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 电视 / 盒子 0.7.11\r\n\r\n版本代码 123，Android 6.0 及以上，32 位 ARM，支持原电视版覆盖升级。\r\n\r\n- Emby 点播放时使用服务器协商的媒体会话直连。服务器拒绝协商时保留访问错误，便于检查账号权限。\r\n- 弹幕默认关闭。在播放页开启或关闭时都可以选择「本剧集」或「全局」。选择全局会统一重置各剧的单独选择。\r\n- Media3 在准备下一集时设置本剧的播放倍速，避免出画后因切换倍速重新选轨。自动换集时保持控制栏、启动规格提示和加载提示收起。\r\n- 播放控制栏收起后片名艺术字渐显，可按角标设置常显或渐隐。再次打开控制栏会立即隐藏艺术字。\r\n- 跨设备同步订阅时保存启用和停用状态。较旧的同步记录会保留较新的本机操作。\r\n- 直播切台时在后台释放旧系统播放器，避免原生释放操作阻塞遥控器和界面。\r\n\r\n小米电视 MiTV-ASTP0 已覆盖 1.5 倍速两集连播、控制栏与片名切换、弹幕作用范围和系统播放器四次频道打开。原反馈中的 Rockchip DBBOX5C 仍待复测。\r\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.11/MarcoMovie-0.7.11-android-tv.apk",
-  "size": 58096718,
-  "sha256": "f054c0a01bda481d4bed7294e93a349dbaa7dd9c7fdd29e7a983d7cedf0de1cf",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.11-android-tv.apk",
+  "notes": "# Marco Movie Android 电视 / 盒子 0.7.13\r\n\r\n版本代码 125，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 修复 MPV 播放时打开「字幕 / 音轨」菜单可能导致电视无响应的问题。轨道信息由后台读取，菜单使用最近一次取得的轨道列表。\r\n- 将音轨与字幕切换交给 MPV 后台处理，遥控器和界面无需等待引擎返回。\r\n- 保留 0.7.12 的直播连续切台与 ANR 日志改进。\r\n\r\n海信 E8N 提供的两份堆栈均指向打开菜单时同步查询 MPV 轨道列表。该机型仍待回测。\r\n\n小米 MiTV-ASTP0 已实测双音轨和内嵌字幕。在 MPV 后台操作挂起期间，菜单正常打开，解除挂起后音轨选择、字幕关闭及重新选择均成功。\r\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.13/MarcoMovie-0.7.13-android-tv.apk",
+  "size": 58100814,
+  "sha256": "07b218f11d9de6fdb510d9b8e5d472cf6fa1a3c679dc1ecb0c382902c3602462",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.13-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.7.11-android-tv.apk": {
-      "size": 58096718,
-      "sha256": "f054c0a01bda481d4bed7294e93a349dbaa7dd9c7fdd29e7a983d7cedf0de1cf",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.11/MarcoMovie-0.7.11-android-tv.apk"
+    "MarcoMovie-0.7.13-android-tv.apk": {
+      "size": 58100814,
+      "sha256": "07b218f11d9de6fdb510d9b8e5d472cf6fa1a3c679dc1ecb0c382902c3602462",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.13/MarcoMovie-0.7.13-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.11"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.13"
 }
