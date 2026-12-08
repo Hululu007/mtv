@@ -2,6 +2,30 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.7.17",
+      "version": "0.7.17",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-08T13:45:37Z",
+      "prerelease": false,
+      "target_commitish": "1cec1ec5c8f399b743863491b71a024c4ccc6b43",
+      "notes": "# Marco Movie Android 电视 / 盒子 0.7.17\r\n\r\n版本代码 129，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 关闭「开屏动画」后，应用启动时跳过整张品牌开屏页。重新开启后可恢复。\r\n- 系统启动窗口使用纯色背景，品牌开场由应用根据设置显示。\r\n- 推荐详情优先匹配常用片源，首批没有可播结果时继续查找。历史续播可从更多已启用的片源找回同一集和上次进度。\r\n- 包含 0.7.16 的 MPV 暂停及恢复修复，以及 0.7.15 的搜索和换源优化。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.17"
+    },
+    {
+      "tag": "android-tv-v0.7.16",
+      "version": "0.7.16",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-08T13:14:46Z",
+      "prerelease": false,
+      "target_commitish": "271c02d5e25c91696cb0aeca8ceb520d8c7a55be",
+      "notes": "# Marco Movie Android 电视 / 盒子 0.7.16\r\n\r\n版本代码 128，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 修复 MPV 播放时按确认键暂停或恢复可能导致界面无响应的问题。原生暂停指令在后台执行，快速连续按键以最后一次选择为准。\r\n- 包含 0.7.15 的搜索与播放器换源优化。\r\n\r\n海信 E8N 的报告显示主线程卡在 MPV 设置暂停属性时。该机型仍待回测。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.16"
+    },
+    {
       "tag": "ios-v0.8.10",
       "version": "0.8.10",
       "platforms": [
