@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.7.13",
-  "versionCode": 125,
+  "versionName": "0.7.14",
+  "versionCode": 126,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 电视 / 盒子 0.7.13\r\n\r\n版本代码 125，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 修复 MPV 播放时打开「字幕 / 音轨」菜单可能导致电视无响应的问题。轨道信息由后台读取，菜单使用最近一次取得的轨道列表。\r\n- 将音轨与字幕切换交给 MPV 后台处理，遥控器和界面无需等待引擎返回。\r\n- 保留 0.7.12 的直播连续切台与 ANR 日志改进。\r\n\r\n海信 E8N 提供的两份堆栈均指向打开菜单时同步查询 MPV 轨道列表。该机型仍待回测。\r\n\n小米 MiTV-ASTP0 已实测双音轨和内嵌字幕。在 MPV 后台操作挂起期间，菜单正常打开，解除挂起后音轨选择、字幕关闭及重新选择均成功。\r\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.13/MarcoMovie-0.7.13-android-tv.apk",
+  "notes": "# Marco Movie Android 电视 / 盒子 0.7.14\r\n\r\n版本代码 126，Android 6.0 及以上，32 位 ARM，支持覆盖升级。\r\n\r\n- 专业模式下，关闭本剧集或全局弹幕后，播放主栏隐藏弹幕按钮。选集时沿用当前弹幕设置，可从「更多」重新开启。\r\n- Android 11 及以上的异常退出日志增加最近一次记录的播放阶段、所选引擎和解码偏好，方便区分相同信号的底层退出。\r\n\r\nAmlogic 盒子的现有 SIGABRT 报告只有退出信号，具体触发路径仍待确认。\r\n\n小米 MiTV-ASTP0 已在 0.7.13 复现按钮残留，并在 0.7.14 验证关闭、换集保持隐藏、从更多恢复及自定义工具栏隐藏。\r\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.14/MarcoMovie-0.7.14-android-tv.apk",
   "size": 58100814,
-  "sha256": "07b218f11d9de6fdb510d9b8e5d472cf6fa1a3c679dc1ecb0c382902c3602462",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.13-android-tv.apk",
+  "sha256": "523531d56fa4ac2436a071e8333a82e3f83873bbdd859c946de23efbcb04955e",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.14-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.7.13-android-tv.apk": {
+    "MarcoMovie-0.7.14-android-tv.apk": {
       "size": 58100814,
-      "sha256": "07b218f11d9de6fdb510d9b8e5d472cf6fa1a3c679dc1ecb0c382902c3602462",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.13/MarcoMovie-0.7.13-android-tv.apk"
+      "sha256": "523531d56fa4ac2436a071e8333a82e3f83873bbdd859c946de23efbcb04955e",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.14/MarcoMovie-0.7.14-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.13"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.14"
 }
