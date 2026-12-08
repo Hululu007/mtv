@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.16",
-  "versionCode": 116,
+  "versionName": "0.7.18",
+  "versionCode": 118,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.16\n\n适用于 Android 6 及以上，版本代码 116。可覆盖升级此前的手机版并保留本地配置与收藏。\n\n- **全局搜索速度重构与对齐影视仓 / OK影视逻辑**：\n  - 缓存 `spider.jar` 文件摘要并引入 `DexClassLoader` 无锁快路径与 O(1) 插件 Activity 同步，消除高并发搜索时的重复磁盘校验与反射开销；\n  - 完整解析并透传站点 `quickSearch`、`changeable` 与单站 `timeout` 配置，遵循快搜优先逻辑，避免单站空耗多次顺序回退请求；\n  - 为搜索请求启用快速失败超时预算，提升 HTTP 并发度至 16、插件搜索线程上限扩至 16（默认 10），并按偏好站 → 已预热/HTTP 快搜站 → 常规站 → 连续失败尾站分级调度，自动跳过配置/推送等工具站；\n  - 新增 3 分钟单站搜索结果缓存与每站返回批次的去重、相关性排序及无关联垃圾结果过滤。\n- **搜索双列表流畅滑动与暂停 / 继续 / 结束控制**：\n  - 模糊匹配与精准匹配均统一采用底部增量追加，搜索过程中可自由滑动左侧线路列表与右侧剧集列表，新结果默认追加在列表底部，往下滑动时不再强行弹回顶部；切换线路筛选时原地保留左侧线路列表滚动位置；\n  - 搜索状态栏新增「暂停 / 继续」与「结束」按钮，暂停时挂起新站点派发并暂停总超时计时，结束时立即停止检索并保留当前结果浏览。\n- **选集详情页加载提速**：\n  - 列表/搜索已携带可播放线路的剧集首帧直接渲染选集，避免阻塞等待额外详情请求；\n  - 次级高清海报、多平台评分与 TMDB 资料请求错峰延迟加载，主 `detailContent` 独占优先带宽与连接，并提升详情线程池并发度与精选片源多源竞速早停能力。\n- **TMDB 反代设置对齐 TV 版**：\n  - 「设置 → TMDB 个人 API 与反代」新增「TMDB API 反代域名（选填）」「TMDB 图片反代域名（选填）」与实时「测试连接」功能，自动补全 `/3` 与 `/t/p` 路径并同步应用于详情资料、海报、剧照与 ClearLogo/背景图拉取；反代留空时继续通过内置 DoH 直连官方域名。\n- **详情页简介弹窗排版与片名修复**：\n  - 修复剧集详情页展开简介与 TMDB 弹窗文字超出右边缘被裁剪的问题，统一替换为自适应宽度底部面板与完整多行折行（并清理 HTML 标签与不换行空格）；\n  - 修复部分首页推荐剧集在片源详情未返回 `vod_name` 时被占位名「未命名影片」覆盖的问题，自动回退 `name` / `title` 并始终保留卡片原有真实片名。\n\n构建提交 `0ab510348f3f221b0dc9deb592b7fa3edc48cbf8`。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.16/MarcoMovie-0.7.16-android-mobile.apk",
-  "size": 101687559,
-  "sha256": "21748fba4f7009a4cced398101e96ca6e47227acf973dfccaba4074fdc25cadc",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.16-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.18\n\n适用于 Android 6 及以上，版本代码 118。可覆盖升级此前的手机版并保留本地配置与收藏。\n\n- **剧集卡片与精选画廊加载极速提速**：\n  - 精选画廊（如「英雄宇宙」等）自动后台静默预解析首页可见卡片并写入内存缓存，详情页常规卡片命中 `detailCache` 同步直出首帧（0ms 等待）；\n  - 优化精选多源竞速策略（12 并发详情线程池、独立竞速协调池、多变体关键词与站点健康度/延迟记忆优先、高分匹配毫秒级早停）并将详情背景模糊重构为 O(n) 可分离盒式模糊，冷卡片加载耗时大幅缩短。\n- **首页顶栏 iOS 风格三按钮升级与弹窗卡顿修复**：\n  - 首页左上角 Logo 与 `Marco Movie` 品牌字标按比例放大，取消单击进入换源，改为**连点 5 次进入/退出隐私空间**；同步移除长按底部「设置」的隐私空间入口；\n  - 首页右上角扩展为对齐 iOS 的三按钮布局（多仓与订阅管理 / 换源胶囊 / 云盘与配置中心），并优化窄屏标题截断；\n  - 彻底移除底部弹窗触发全屏 `RenderEffect` 模糊的底层蒙版，换源弹窗改为即时轻量打开并恢复顶部系统状态栏正常下拉响应。\n- **离线缓存视频历史续播与蓝屏/闪退稳定性修复**：\n  - 本地离线下载视频播放自动记入「观影历史」并支持点击卡片直接断点续播，无需重新匹配在线源，同时过滤本地文件的误触发网络重连；\n  - 回收并安全替换 `VideoOutput` 背景帧位图，释放离屏状态并增加 OOM 防护与 MPV 本地文件解码策略优化，解决缓存视频长时间播放后偶发蓝屏或闪退问题。\n- **订阅源自定义命名、多选导入与批量管理**：\n  - 所有订阅导入方式（URL、本地文件、压缩包与多选文件）均支持自定义订阅名称，并保留既有订阅的重命名与删除入口；\n  - 多仓与订阅管理新增「多选文件」导入与「批量管理」模式（支持多选、全选、批量删除与合并分组）。\n- **WebDAV 跨设备观看记录完整合并显示**：\n  - 修复仅展示本机历史而丢失其他设备同步记录的问题：拉取远端与本地历史按统一 `mediaIdentity` 合并去重并完整展示跨设备条目（支持按设备或非本机来源安全跳转详情与续播），同步后自动刷新首页「继续观看」与「我的 → 观影历史」，并避免远端空列表覆盖本地记录。\n- **全屏长按倍速纯文字提示与流畅转场动效**：\n  - 长按倍速播放取消悬浮小窗卡片、边框与图标，顶部居中仅显示带阴影的高对比度当前倍速文字与快捷操作提示文字；\n  - 将根壳切页与二级设置切换升级为交叠平滑转场，清理多余死代码并降低切页卡顿与视觉割裂感。\n\n构建提交 `e68661687fa232315ae713f68e3df264c647ef34`。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.18/MarcoMovie-0.7.18-android-mobile.apk",
+  "size": 101703943,
+  "sha256": "5b93868db1285184c9aa4c1df5aca6c9202d0035c7e29f353a6e3d387a6e3073",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.18-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.16-android-mobile.apk": {
-      "size": 101687559,
-      "sha256": "21748fba4f7009a4cced398101e96ca6e47227acf973dfccaba4074fdc25cadc",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.16/MarcoMovie-0.7.16-android-mobile.apk"
+    "MarcoMovie-0.7.18-android-mobile.apk": {
+      "size": 101703943,
+      "sha256": "5b93868db1285184c9aa4c1df5aca6c9202d0035c7e29f353a6e3d387a6e3073",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.18/MarcoMovie-0.7.18-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.16"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.18"
 }
