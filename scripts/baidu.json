@@ -67,9 +67,9 @@
     "folder": "/MarcoMovie/电视版",
     "share_url": "https://pan.baidu.com/s/1-QoTi6SB6kgROyUp4uKk2g?pwd=5dc7",
     "code": "5dc7",
-    "file": "MarcoMovie-0.7.14-android-tv.apk",
-    "version": "0.7.14",
-    "sha256": "523531d56fa4ac2436a071e8333a82e3f83873bbdd859c946de23efbcb04955e"
+    "file": "MarcoMovie-0.7.15-android-tv.apk",
+    "version": "0.7.15",
+    "sha256": "eecc3fea761ec405f786925eba3f2687a4d91302999a46b61b830a9ed1396920"
   },
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
@@ -83,9 +83,9 @@
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.baidu.com/s/1rj7ew3mFNk-JewosYWb4Jw?pwd=ic9r",
     "code": "ic9r",
-    "file": "MarcoMovie-0.8.8-ios-iphone-ipad-unsigned.ipa",
-    "version": "0.8.8",
-    "sha256": "b04a6f1e5cc8079a2b83fcee4dde47bb2e04bb86cba641964d8f2190e7840180"
+    "file": "MarcoMovie-0.8.9-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.9",
+    "sha256": "e3f1b1436f02afbe62a763a461214b46ae6337b31fc77db47c577eadefaae9e4"
   },
   "harmonyos": {
     "folder": "/MarcoMovie/鸿蒙版",
