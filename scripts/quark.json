@@ -16,9 +16,9 @@
   "ios": {
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.quark.cn/s/88f59851a6f7",
-    "file": "MarcoMovie-0.8.10-ios-iphone-ipad-unsigned.ipa",
-    "version": "0.8.10",
-    "sha256": "4bb5b7974f2719adcba5cbe44a7b9d4e53b43092549333ec9821ca9ec6a39453"
+    "file": "MarcoMovie-0.8.11-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.11",
+    "sha256": "523cb027950d89cf90178ee0287439f6635dc24377ed528fd8a3db46b9fb5c2e"
   },
   "windows-setup": {
     "folder": "/MarcoMovie/Windows安装版",
