@@ -2,6 +2,18 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.7.20",
+      "version": "0.7.20",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-13T16:35:21Z",
+      "prerelease": false,
+      "target_commitish": "821f5717a404b31531fc2fefa30c67d771a6c3bd",
+      "notes": "## 安卓电视 0.7.20 · build 132\n\n### 大屏体验\n- 新装首次进入先显示品牌欢迎页，任意键进入五页动态引导。约 9 秒一轮，展示订阅源、Emby、直播源、网盘与 WebDAV 配置，可一键跳过。\n- 优化直播源管理、频道分组与切换、节目单和台标展示。播放时缩小频道信息卡，默认不显示分辨率及隔行标签。\n- 沉浸推荐可按类别选择；绿色模式仅过滤首页推荐，不限制正常搜索。\n\n### 遥控与设置\n- 调整小弹窗尺寸、对齐和遥控焦点滚动，修复部分盒子打开搜索就弹出系统输入法的问题。\n- 修复引导页按钮聚焦时圆角裁切。「软件更新」右上角新增独立「赞助支持」页，应用内可查看微信、支付宝二维码。赞助完全自愿，不影响任何功能。\n\nAndroid 6.0 及以上，适用于安卓电视及盒子。沿用正式签名，可从现有正式版覆盖更新；安卓手机和平板不使用此安装包。应用不内置影视资源。",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.20"
+    },
+    {
       "tag": "android-mobile-v0.7.21",
       "version": "0.7.21",
       "platforms": [
