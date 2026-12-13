@@ -2,6 +2,54 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "harmonyos-v0.2.2",
+      "version": "0.2.2",
+      "platforms": [
+        "harmonyos"
+      ],
+      "published_at": "2026-12-13T02:24:26Z",
+      "prerelease": false,
+      "target_commitish": "fix/harmonyos-live-source-20261212",
+      "notes": "# Marco Movie HarmonyOS NEXT 0.2.2\r\n\r\n构建号 `1000008`，适用于 HarmonyOS NEXT API 12 及以上的 ARM64 手机、折叠屏、平板、二合一设备和智慧屏。\r\n\r\n## 本次更新\r\n\r\n修复快速切换底部导航时，界面更新期间的有效点按可能被丢弃的问题。只保留最后一次有效的切换；弹窗覆盖、离开页面或原生导航超时后，不会补发旧点按。原生导航超时时仍保留应用内的备用导航。\r\n\r\n## 安装与更新\r\n\r\n下载 `MarcoMovie-0.2.2-harmonyos-universal.hap`。公开包和 0.2.1 一样为**未签名 HAP**，须用 DevEco Studio 或 `hap-sign-tool` 签名后安装。覆盖升级须沿用原安装包的签名身份。短文件名版本与通用包内容相同，只需下载一份。\r\n\r\n## 验证记录\r\n\r\n[构建与测试 #546](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49055164806) 通过 189 项 Flutter 测试并完成鸿蒙 HAP 构建。快速点按、超时与页面退出另做了修复前后对照。已核对新旧包身份、启动入口、权限和设备范围；未做鸿蒙真机覆盖安装，也未验证单次点击导致整机持续卡住的情形。\r\n\r\n构建提交：`15536373b6aa67a26ac32337a36110bcac5e3c14`。\r\n\r\n- 通用 HAP：55,405,899 字节，SHA-256 `7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e`。\r\n- 源码 ZIP：60,815,635 字节，SHA-256 `738f16e6e4f4a629b1374dfc6bcab721fdb27ebdcd40ff6441581da6c4ed88ae`。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.2.2"
+    },
+    {
+      "tag": "appletv-v0.2.1",
+      "version": "0.2.1",
+      "platforms": [
+        "appletv"
+      ],
+      "published_at": "2026-12-13T01:35:22Z",
+      "prerelease": false,
+      "target_commitish": "feat/appletv-live-source-20261212",
+      "notes": "# Marco Movie Apple TV 0.2.1\r\n\r\n2026 年 12 月 13 日 · 构建号 7 · 适用于 tvOS 16.0 及以上版本\r\n\r\n## 本次更新\r\n\r\n- 直播断流或线路失效时，在同一频道内有限重试或切换备用线路，不会跳到其他频道。自动重连期间可按播放/暂停键取消。\r\n- 连续按上下键换台时，频道选择会立即更新，停止按键后只解析最后选中的频道。退出播放器时保留当前频道和分组；更换直播源后不再误播旧列表中的频道。\r\n- 改进 M3U、TXT 直播列表兼容性。直接导入 HLS 时按一路直播处理，不再把不同码率或视频分片列成多个频道。\r\n\r\n## 安装与更新\r\n\r\n下载 `MarcoMovie-0.2.1-tvos-appletv-unsigned.ipa` 和对应的 `.sha256` 校验文件。兼容文件名 `MarcoMovie-0.2.1-appletv-unsigned.ipa` 与前者内容相同，任选一个即可。安装包使用临时签名，需自行签名安装。覆盖更新请沿用原有的 Bundle ID 和签名身份。应用不提供片源。\r\n\r\n## 构建与验证\r\n\r\n- [构建源码](https://github.com/Pilipala9919/MarcoMovie/tree/c08aae72cc372160883297b6d16a5730d9ab81fe) · [Xcode Release 与 IPA 校验](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49050055793/job/150876728458) · [Apple TV 模拟器验证](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49050055793/job/150876728095)\r\n- 9 项工程检查、77 项 Swift 核心测试通过。模拟器报告 100 项通过、0 项失败，覆盖冷启动、直播换台后返回、换源、遥控器选集换线和续播。测试范围有重叠；未验证实体 Apple TV 的覆盖安装和实体遥控器操作。\r\n\r\n| 文件 | 字节数 | SHA-256 |\r\n|---|---:|---|\r\n| `MarcoMovie-0.2.1-tvos-appletv-unsigned.ipa` | 4901180 | `941250f67018166e9e2232da29073a0538a3ab551fa292f2d4637ab792c4abeb` |\r\n| `MarcoMovie-0.2.1-appletv-unsigned.ipa` | 4901180 | `941250f67018166e9e2232da29073a0538a3ab551fa292f2d4637ab792c4abeb` |\r\n| `MarcoMovie-appletv-v0.2.1-source.zip` | 60796331 | `5c77a6072dcdbf8f2a1b2b07826807b82ff1aff5bf658de5476758d4a69a5e88` |\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/appletv-v0.2.1"
+    },
+    {
+      "tag": "harmonyos-v0.2.1",
+      "version": "0.2.1",
+      "platforms": [
+        "harmonyos"
+      ],
+      "published_at": "2026-12-13T01:35:12Z",
+      "prerelease": false,
+      "target_commitish": "fix/harmonyos-live-source-20261212",
+      "notes": "# Marco Movie HarmonyOS NEXT 0.2.1\r\n\r\n构建号 `1000007`，适用于 HarmonyOS NEXT API 12 及以上的 ARM64 手机、折叠屏、平板、二合一设备和智慧屏。\r\n\r\n## 本次更新\r\n\r\n- 直播出现画面后，如果持续缓冲 12 秒且没有播放进展，会尝试同频道的备用线路。只有一条线路时自动重连一次，仍失败则提示手动重试。主动暂停、投屏或切到后台不会触发这次重连。\r\n- 快速切台、重新打开同一地址时，旧频道迟到的暂停、报错和缓冲信息不再干扰新频道。切换播放线路时保留片源指定的请求头。\r\n- 改善 Emby 登录兼容性。按 UTF-8 实际字节数发送登录请求，避免部分反向代理拒绝这类请求。不会因普通 HTTP 400 错误向其他端口重发登录凭据。\r\n\r\n## 安装与更新\r\n\r\n下载 `MarcoMovie-0.2.1-harmonyos-universal.hap`。和 0.2.0 一样，公开提供的是**未签名 HAP**，请用 DevEco Studio 或 `hap-sign-tool` 签名后安装。覆盖升级需沿用原安装包的签名身份。短文件名的 HAP 与通用版内容相同，只需下载一份。\r\n\r\n## 验证记录\r\n\r\n[构建与测试 #545](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49050684050) 通过 189 项 Flutter 测试并完成界面录制。已核对新旧包的应用标识、启动入口、权限、设备范围和原生库。界面录制使用测试媒体事件，未在鸿蒙真机上验证覆盖安装或实际直播。\r\n\r\n构建提交：`7df2d6eb0dbda7f0f5a2b228b1357312cb6033b6`。\r\n\r\n- 通用 HAP：55,405,899 字节，SHA-256 `124c0ab3b3b1d5bd78b55ef4c09f15b01c8dadb249b28011a9b101e51c3f3c0f`。\r\n- 源码 ZIP：60,814,749 字节，SHA-256 `733c8d5511c7bbe1e82d18fa836b468176a5df3956c196c3b114f550ab0f8b1a`。\r\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.2.1"
+    },
+    {
+      "tag": "macos-v0.7.4",
+      "version": "0.7.4",
+      "platforms": [
+        "macos"
+      ],
+      "published_at": "2026-12-12T12:07:35Z",
+      "prerelease": false,
+      "target_commitish": "7806882d88ea3dee152f3efd02dbc621060d8858",
+      "notes": "# Marco Movie macOS 0.7.4\n\n发布日期：2026-12-12。应用版本 `0.7.4`（构建号 `80`）；Apple Silicon（`arm64`）与 Intel（`x86_64`）通用纯原生桌面应用（`.app` ZIP，最低系统要求 macOS 14.0 Sonoma）。\n\n## 本次更新\n\n- **修复 MDK 播放关闭 / 错误页退出空指针闪退（#201 / #223 / #265 / #285）**：\n  - 将 `MarcoMdkPlayerHandle.setRenderAPI` 改为非可选指针入参，彻底杜绝关闭播放器时向 `mdk.framework` 传递空指针触发 `EXC_BAD_ACCESS / SIGSEGV (0x0)`。\n  - 将 `MarcoMdkEngine.shutdown()` 改为 `controlQueue` 异步有序销毁（先注销回调、停止播放、清理 `activeDrawable` 与 Surface 尺寸再调用 `mdkPlayerAPI_delete`），销毁期间通过 `MarcoMdkCallbackBox` 保活 Metal 与 `CALayer` 对象并在主线程安全回收，同时在 `load(...)` 增加过期句柄防护。\n- **修复全屏切换 / 空间切换主线程 `CVDisplayLink` 死锁假死（#203 / #168）**：\n  - 在 `MarcoLibmpvBridge.swift` 与 `TextureHW` 补丁模板中引入独立串行 `displayLinkQueue` 与弱引用托管盒，将所有 `CVDisplayLinkStart` / `CVDisplayLinkStop` / `CVDisplayLinkSetOutputCallback(nil)` 及显示切换调用移出主线程与 `CVDisplayLink` 回调线程。\n  - 增加同屏切换去重、防停帧漏唤醒校验，以及异步显示器变化通知（`marcoNotifyDisplayChanged`），避免全屏与双屏过渡期间界面卡死。\n- **修复 Emby 4.10.1.0 登录返回 HTTP 400（#233）**：\n  - `EmbyLibrary` 显式写入 `Content-Length`（避免 JSON POST 走分块传输）、规范 `Client=\"MarcoMovie\"` 并附带 `X-Emby-*` 元数据请求头；遇 HTTP 400 时自动识别 HTTP→HTTPS 端口误配，并支持省略 `Authorization` 改走 `X-Emby-*` 查询参数重试与返回脱敏错误详情。\n  - 修复 macOS 原生 Emby 连接弹窗默认勾选 HTTPS 却预填 `8096` HTTP 端口的问题，端口默认留空并按协议显示 `443` / `8096` 占位提示。\n- **修复同订阅在安卓可导、macOS 报 HTTP 404（#225）**：\n  - `CmsClient.fetchRawConfig` 对齐安卓端 4 组 UA 回退、遇 403/404/406/HTML 时自动去掉 `Accept: application/json` 重试、放宽重定向次数至 8 并修剪 `Location` 空白，在非回环域名失败时兜底 DoH-only 直连（`CmsDohResolver.connectViaDohOnly`）。\n  - `CmsParser.extractAndNormalizeUrl` 与 `splitBatchSubscriptionUrls` 加固零宽字符、尾部中英文标点、百分号编码 IDN 域名及含 `|` / 逗号的单条 URL 解析。\n- **修复网盘扫码与网页登录误报「登录成功」（#213）**：\n  - `NetdiskService.resetDriveSession` 在重拉二维码与清除凭证时清理残留会话；`macos_headless_core` 严格校验非空凭证且落地已登录态才确认成功。\n  - `MarcoNetdiskCenterSheet` 增加 `qrGeneration` 防过期轮询回写并移除空凭证误判成功分支；UC 网盘网页登录 `evaluateUcCookies` 对齐夸克策略，要求同时具备 `__pus` 与 `__puus` 才判定登录完成。\n- **新增订阅编辑（名称与在线地址）与多选批量删除（#270 / #198）**：\n  - 新增 `StorageService.updateSubscriptionEntry` 与 `deleteSubscriptions`（同步处理 WebDAV 墓碑与缓存清理），并在订阅管理与偏好设置片源页新增编辑弹窗（在线地址拉取失败保留原配置不破坏）以及多选/全选/确认批量删除。\n- **明确最低系统要求说明（#281）**：\n  - 在 `README.md` 明确标注 macOS 原生桌面端最低支持 macOS 14.0（Sonoma），不支持 macOS 13 及更早系统。\n\n## 包信息与构建记录\n\n- **macOS 桌面应用包**：`MarcoMovie-0.7.4-macos-desktop.zip`（`147007538` B，兼容别名 `MarcoMovie-0.7.4-macos.zip`），SHA-256：`afc58cc70682c69e94160c391ba32b79ec4e5425a2fd05217dd8ace7ffbb4f1c`。\n- **对应源码包**：`MarcoMovie-macos-v0.7.4-source.zip`（精确体积与 SHA-256 见对应 GitHub Release 发布页）。\n- **构建提交与 CI 记录**：精确构建 `macos/` 提交 `a877a055`（对应 `macos/` 代码提交 `3b1bb9c9`，合并后 `macos/` 零差异）。[Build macOS Desktop (Job 150614165951 · Run 48968514030)](https://github.com/Pilipala9919/MarcoMovie/actions/runs/48968514030/job/150614165951) / [Public Guardrails (Job 150613726974)](https://github.com/Pilipala9919/MarcoMovie/actions/runs/48968514030/job/150613726974)（`3501` 追踪文件公开合规守卫通过、`14/14` macOS Runner 回归检查通过、全量 `1607` 项 Flutter 测试通过 / `15` 项非桌面跳过、`82/82` 项未修改 `.app` `Mpv.framework` 实测通过、`UNMODIFIED_MPV_SUBTITLE_LIFT=PASS`、`UNMODIFIED_MPV_CONTAINER_TAG_S02E10=PASS`、`LEGACY_RUNNER_DOUBLE_UPGRADE_SWIFTC=PASS`、`UNMODIFIED_APP_INTEGRITY=PASS`、`codesign --verify --deep --strict` 无 `get-task-allow`、Universal `arm64 + x86_64` 覆盖主程序 / `FlutterMacOS` / `App` / `Mpv.framework` / `node` 且内嵌 `mdk.framework`（`0.40.1`） / `fvp.framework` / `Avcodec.framework` 签名校验通过、`INTEL_LAUNCH_SMOKE=ALIVE_3S`、`CFBundleShortVersionString = 0.7.4` / `CFBundleVersion = 80`）。\n- **公证与已知限制**：应用采用 ad-hoc 签名未做 Apple 公证，首次运行如遇系统拦截请右键点击应用选择“打开”或核对官方 `.sha256` 校验和。\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/macos-v0.7.4"
+    },
+    {
       "tag": "android-tv-v0.7.19",
       "version": "0.7.19",
       "platforms": [

@@ -37,9 +37,9 @@
   "macos": {
     "folder": "/MarcoMovie/macOS",
     "share_url": "https://pan.quark.cn/s/c7be45d7a4b5",
-    "file": "MarcoMovie-0.7.3-macos-desktop.zip",
-    "version": "0.7.3",
-    "sha256": "7dcb65229dc63d1024a85c2834bbed8607a223cf6ddf26fa951a9c6639459a04"
+    "file": "MarcoMovie-0.7.4-macos-desktop.zip",
+    "version": "0.7.4",
+    "sha256": "afc58cc70682c69e94160c391ba32b79ec4e5425a2fd05217dd8ace7ffbb4f1c"
   },
   "android-lite": {
     "folder": "/MarcoMovie/轻量版",
@@ -65,16 +65,16 @@
   "appletv": {
     "folder": "/MarcoMovie/AppleTV",
     "share_url": "https://pan.quark.cn/s/1b944e395566",
-    "file": "MarcoMovie-0.2.0-tvos-appletv-unsigned.ipa",
-    "version": "0.2.0",
-    "sha256": "82f8d74a90c95f803553644f432b026f50e606d1818a7d3d4868ceafe98433af"
+    "file": "MarcoMovie-0.2.1-tvos-appletv-unsigned.ipa",
+    "version": "0.2.1",
+    "sha256": "941250f67018166e9e2232da29073a0538a3ab551fa292f2d4637ab792c4abeb"
   },
   "harmonyos": {
     "folder": "/MarcoMovie/鸿蒙版",
     "share_url": "https://pan.quark.cn/s/fb5983e623c9",
-    "file": "MarcoMovie-0.2.0-harmonyos-universal.hap",
-    "version": "0.2.0",
-    "sha256": "50d233afed711f1adc7f39ee2c7714ecd0e3822f9e81e2ab887266865c6afd04"
+    "file": "MarcoMovie-0.2.2-harmonyos-universal.hap",
+    "version": "0.2.2",
+    "sha256": "7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e"
   },
   "wp-squirrel": {
     "folder": "/MarcoTV/壁纸-顽皮小松鼠",
