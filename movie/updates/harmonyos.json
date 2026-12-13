@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "platform": "harmonyos",
-  "versionName": "0.2.1",
+  "versionName": "0.2.2",
   "prerelease": false,
-  "notes": "# Marco Movie HarmonyOS NEXT 0.2.1\n\n构建号 `1000007`，适用于 HarmonyOS NEXT API 12 及以上的 ARM64 手机、折叠屏、平板、二合一设备和智慧屏。\n\n## 本次更新\n\n- 直播出现画面后，如果持续缓冲 12 秒且没有播放进展，会尝试同频道的备用线路。只有一条线路时自动重连一次，仍失败则提示手动重试。主动暂停、投屏或切到后台不会触发这次重连。\n- 快速切台、重新打开同一地址时，旧频道迟到的暂停、报错和缓冲信息不再干扰新频道。切换播放线路时保留片源指定的请求头。\n- 改善 Emby 登录兼容性。按 UTF-8 实际字节数发送登录请求，避免部分反向代理拒绝这类请求。不会因普通 HTTP 400 错误向其他端口重发登录凭据。\n\n## 安装与更新\n\n下载 `MarcoMovie-0.2.1-harmonyos-universal.hap`。和 0.2.0 一样，公开提供的是**未签名 HAP**，请用 DevEco Studio 或 `hap-sign-tool` 签名后安装。覆盖升级需沿用原安装包的签名身份。短文件名的 HAP 与通用版内容相同，只需下载一份。\n\n## 验证记录\n\n[构建与测试 #545](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49050684050) 通过 189 项 Flutter 测试并完成界面录制。已核对新旧包的应用标识、启动入口、权限、设备范围和原生库。界面录制使用测试媒体事件，未在鸿蒙真机上验证覆盖安装或实际直播。\n\n构建提交：`7df2d6eb0dbda7f0f5a2b228b1357312cb6033b6`。\n\n- 通用 HAP：55,405,899 字节，SHA-256 `124c0ab3b3b1d5bd78b55ef4c09f15b01c8dadb249b28011a9b101e51c3f3c0f`。\n- 源码 ZIP：60,814,749 字节，SHA-256 `733c8d5511c7bbe1e82d18fa836b468176a5df3956c196c3b114f550ab0f8b1a`。\n",
+  "notes": "# Marco Movie HarmonyOS NEXT 0.2.2\n\n构建号 `1000008`，适用于 HarmonyOS NEXT API 12 及以上的 ARM64 手机、折叠屏、平板、二合一设备和智慧屏。\n\n## 本次更新\n\n修复快速切换底部导航时，界面更新期间的有效点按可能被丢弃的问题。只保留最后一次有效的切换；弹窗覆盖、离开页面或原生导航超时后，不会补发旧点按。原生导航超时时仍保留应用内的备用导航。\n\n## 安装与更新\n\n下载 `MarcoMovie-0.2.2-harmonyos-universal.hap`。公开包和 0.2.1 一样为**未签名 HAP**，须用 DevEco Studio 或 `hap-sign-tool` 签名后安装。覆盖升级须沿用原安装包的签名身份。短文件名版本与通用包内容相同，只需下载一份。\n\n## 验证记录\n\n[构建与测试 #546](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49055164806) 通过 189 项 Flutter 测试并完成鸿蒙 HAP 构建。快速点按、超时与页面退出另做了修复前后对照。已核对新旧包身份、启动入口、权限和设备范围；未做鸿蒙真机覆盖安装，也未验证单次点击导致整机持续卡住的情形。\n\n构建提交：`15536373b6aa67a26ac32337a36110bcac5e3c14`。\n\n- 通用 HAP：55,405,899 字节，SHA-256 `7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e`。\n- 源码 ZIP：60,815,635 字节，SHA-256 `738f16e6e4f4a629b1374dfc6bcab721fdb27ebdcd40ff6441581da6c4ed88ae`。\n",
   "packages": {
-    "MarcoMovie-0.2.1-harmonyos-universal.hap": {
+    "MarcoMovie-0.2.2-harmonyos-universal.hap": {
       "size": 55405899,
-      "sha256": "124c0ab3b3b1d5bd78b55ef4c09f15b01c8dadb249b28011a9b101e51c3f3c0f",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/harmonyos-v0.2.1/MarcoMovie-0.2.1-harmonyos-universal.hap"
+      "sha256": "7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/harmonyos-v0.2.2/MarcoMovie-0.2.2-harmonyos-universal.hap"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.2.1"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/harmonyos-v0.2.2"
 }
