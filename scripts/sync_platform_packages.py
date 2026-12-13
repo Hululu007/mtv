@@ -560,7 +560,14 @@ def sync(output, releases=None):
             if version_key(previous['versionName']) > version_key(version):
                 raise ValueError('Refusing platform rollback: ' + platform)
             if previous['versionName'] == version:
-                if any(k in previous['packages'] and previous['packages'][k] != v for k, v in packages.items()):
+                # A published package is its bytes: identical size+sha256
+                # is the same package even when the feed URL differs (the
+                # release system writes GitHub URLs; small packages are
+                # mirrored here). Only a byte change is a replacement.
+                if any(k in previous['packages'] and
+                       (previous['packages'][k].get('size'), previous['packages'][k].get('sha256'))
+                       != (v.get('size'), v.get('sha256'))
+                       for k, v in packages.items()):
                     raise ValueError('Refusing to replace a published package: ' + platform)
                 if previous['packages'] == packages and all(previous.get(k) == v for k, v in optional_fields.items()):
                     versions[platform] = version
