@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.22",
-  "versionCode": 122,
+  "versionName": "0.7.23",
+  "versionCode": 123,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.22\n\n适用于 Android 6 及以上，版本代码 122。可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **画面比例修复**：重写播放视图边界布局策略（`VideoAspectPolicy`），修复自适应、填充、铺满、16:9、4:3 切换不生效、裁剪溢出及折叠屏外溢问题；MPV 改为原生 `keepaspect` / `video-aspect-override` / `panscan` 控制，ExoPlayer 与系统播放器分别同步原生裁剪缩放与 `TextureView` 矩阵变换，详情页小窗与全屏切换时自动重算比例。\n- **订阅自带弹幕完整支持**：支持订阅配置与单源级 `danmaku` 入口、CatVodOpen `config_open.json` 配置解析及本地代理端口同步（`com.github.catvod.Proxy`），避免 `/proxy?do=danmu` 路由被误拦截；扩展弹幕解析器兼容 DPlayer / dmku 5 元数组、字符串模式、`#RRGGBB` / `rgb()` 色彩及多种 JSON 包装格式；外置解析链透传原有弹幕与字幕字段，并补齐详情页小窗插件弹幕加载。\n- **搜索提速与交互优化**：放宽现代大内存设备的并发搜索节流（同时保留低内存设备保护），限制单源超时不超过全局搜索预算、优化插件池快速失败与防饥饿调度，并持久化站点响应速度与失败状态实现优源优先；修复退出搜索页后继续后台搜索（#214）、多仓勾选并发超时卡顿（#293）与长片名无法滚动显示（#251）。\n- **猫源（CatVod / CatPaw / CatVodOpen）支持**：支持校验后的 CatPawJS / Open / 伴随 bundle 脚本包与直链索引导入，保留 `lives` / `parses` / `danmaku` 字段，按来源分类预览并隐藏凭证信息，接入 HTTP 并行搜索池与请求取消机制。\n- **多项体验与稳定性修复**：\n  - 修复历史续播或重新播放时误触发手动片头跳过，并补全片头/片尾跳过秒数可视化微调面板（#240）；\n  - 合并 WebDAV 跨设备同步产生的 TV 端重复观影记录，支持优先续播较新的跨设备进度并在删除时同步清理重复项（#266 / #274）；\n  - 订阅管理「重命名」升级为同时支持编辑名称与在线地址，修改当前生效订阅后立即热更新（#270）；\n  - 修复首页顶部海报区域裁剪溢出、顶栏隐显与反色极性同步，以及精选首行标题对比度问题（#250）；\n  - 将 `SystemPlayer` 的 `MediaPlayer.release()` 移至后台线程释放并在低内存回调时回收空闲搜索引擎，降低主线程卡顿与 ANR 风险（#291）。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.22/MarcoMovie-0.7.22-android-mobile.apk",
-  "size": 101736711,
-  "sha256": "fe6aad913aeec254a7844805ce8540c6ed7f2067137f89a158e6f8af77001ea3",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.22-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.23\n\n适用于 Android 6 及以上，版本代码 123。可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **MPV 缓存长时间播放防卡屏**：普通 SDR 片源改为以更稳定的 `vo=gpu` 启动（仅在开启 Anime4K 或检测到真实 HDR / 杜比视界时自动切换 `vo=gpu-next`），避免 Android `TextureView` 下 `libplacebo` 播放约 20 分钟后画面卡死但仍有声音的问题；针对本地离线/缓存文件关闭网络流缓存并注入 HLS/TS 容错 `fflags` 与 `framedrop=vo`；新增画面停滞看门狗（`VideoFreezeWatchdog`），出现有声无画时自动尝试 VO 恢复并在必要时按当前进度无缝回退 Media3；保护 `MediaDiskCache` 当前正在播放的缓存目录与 `meta.json` 不被容量裁剪误删，仅按块号从旧到新清理历史分块。\n- **首页上下滑动闪屏抖动修复**：滚动经过顶部精选大图横幅时改用轻量级状态栏图标反色更新（`updateMobileStatusBarIconPolarity`），不再反复重置窗口背景或触发 `DecorView` / `WindowInsets` 级联重布局，配合 38%–46% 迟滞防抖与 `relayoutForCurrentPosture` 无变化跳过守卫，彻底消除首页滑动中途重建横幅导致的闪屏与跳动；回顶部悬浮按钮改用 `INVISIBLE` 切换，避免滑动时触发 `requestLayout`。\n- **剧集详情与每集剧集画面刮削修复**：扩展 TMDB 中文 CMS 分类（国产剧、美剧、韩剧、日剧、动漫、综艺、短剧等）与分集编号识别，新增面向第 2 季+跨年与带清晰度后缀片名的两阶段智能匹配与季数/英文缺省剧照补全；修复 TMDB 异步回调返回后未刷新已渲染分集卡片剧照与简介的问题，按实际集号（兼容倒序与偏移）准确加载 16:9 居中分集画面；支持手动绑定后继续补全 TMDB 分集剧照，并在「作品刮削」弹窗接入已配置的 TMDB 候选与分集剧照持久化。\n- **半屏小窗竖屏短剧换集比例修复**：切集过渡阶段在新集分辨率尚未回报前保留当前竖屏比例框而不拉伸成铺满效果，并在 `MoviePlayer` 绑定监听、`STATE_READY` 与首帧渲染时主动回放 `VideoSize`；统一先 `setSurfaceSize` 再 `setSurface`，同时在 `isInLayout`、槽位重绑与播放心跳中增加比例自愈校验。\n- **搜索页左侧片源筛选栏生效修复**：将 `MobileLargeScreenPolicy.searchSidebarDp` 最小可用阈值调整为 `280dp`，解决常规手机屏幕扣除页面边距后（`328dp–358dp`）即使在设置中打开「搜索页左侧片源筛选栏」也无法显示侧栏的问题。\n- **内置赞赏收款码与防伪核对展示**：在「捐赠支持」「联系与反馈作者」及版本更新提示弹窗内完整保留原有的感谢文案，并新增内置微信 / 支付宝双渠道官方收款码展示卡片（支持分段切换、深色模式纯白安全区防失真、点击放大与一键保存到相册），同时在二维码上方、下方与保存提示中醒目提醒核对收款人姓名「xx阳」，严防恶意篡改与假冒收款码。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.23/MarcoMovie-0.7.23-android-mobile.apk",
+  "size": 101929377,
+  "sha256": "4fc68098aaa09f09d7e32fc5a5de3ccaabb09039bbb2cdb426cae9947eb66bde",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.23-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.22-android-mobile.apk": {
-      "size": 101736711,
-      "sha256": "fe6aad913aeec254a7844805ce8540c6ed7f2067137f89a158e6f8af77001ea3",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.22/MarcoMovie-0.7.22-android-mobile.apk"
+    "MarcoMovie-0.7.23-android-mobile.apk": {
+      "size": 101929377,
+      "sha256": "4fc68098aaa09f09d7e32fc5a5de3ccaabb09039bbb2cdb426cae9947eb66bde",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.23/MarcoMovie-0.7.23-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.22"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.23"
 }
