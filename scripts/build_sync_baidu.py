@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SRC = Path("/home/hatch/workspace/mirror-redesign/tencent-channel/testrun/scripts/sync_quark.py")
+SRC = HERE / "sync_quark.py"
 DST = HERE / "sync_baidu.py"
 
 text = SRC.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -30,6 +30,9 @@ text = text.replace("pan.baidu.cn", "pan.baidu.com")
 # "baidu CLI ... jar file ... Node ... web API using the saved cookies").
 
 # --- docstring fixes ------------------------------------------------------
+text = text.replace(
+    '"""Pixar video wallpapers plus the six 3D pet wallpapers, mirrored in wallpapers/videos/."""',
+    '"""The eleven video wallpapers, mirrored in wallpapers/videos/."""')
 text = text.replace(
     '"""Sync MarcoMovie / MarcoTV packages to Baidu Drive.',
     '"""Sync MarcoMovie / MarcoTV packages to Baidu Netdisk.')
@@ -181,6 +184,14 @@ def meta_size(path):
     if not m:
         raise BaiduError(f"baidu meta {path} returned no size")
     return int(m.group(1))
+
+
+def remote_file_size(folder, name):
+    """Exact size in bytes of folder/name, or None if absent/unknown."""
+    try:
+        return meta_size(f"{folder}/{name}")
+    except BaiduError:
+        return None
 
 
 def upload_file(local_path, folder):

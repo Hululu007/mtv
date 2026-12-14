@@ -208,6 +208,15 @@ def list_folder_entries(folder):
     return out
 
 
+def remote_file_size(folder, name):
+    """Exact size in bytes of folder/name, or None if absent/unknown."""
+    for row in list_folder_entries(folder):
+        if row.get("name") == name:
+            size = row.get("size")
+            return size if type(size) is int else None
+    return None
+
+
 def upload_file(local_path, folder):
     out = run_quark(["upload", str(local_path), folder])
     uploaded = out.get("uploaded") or []
@@ -608,8 +617,15 @@ def sync_platform(key, folder, source, manifest, tmpdir, dry_run, keep_old=False
                          "version": version, "sha256": sha256}
     ensure_folder(folder)
     names = [n for n, _ in list_folder(folder)]
-    if (entry.get("file") == name and entry.get("sha256") == sha256
-            and name in names):
+    remote_size = remote_file_size(folder, name) if name in names else None
+    if size and remote_size == size:
+        # The folder already holds the exact published package. Trust
+        # the folder over the manifest: a stale manifest (manual
+        # upload, interrupted run) must not trigger delete + re-upload
+        # of a good file (2026-12-14: Baidu mobile 0.7.22 was in place
+        # but the manifest still said 0.7.21; the next run would have
+        # deleted it and re-uploaded into the same 30-minute timeout).
+        # The manifest entry is rewritten below either way.
         print("  already in place, skipping upload")
     else:
         if url:
@@ -626,7 +642,12 @@ def sync_platform(key, folder, source, manifest, tmpdir, dry_run, keep_old=False
                 raise QuarkError(f"mirrored file missing: {local}")
             print(f"  using mirrored file {local}")
         if name in names:
-            print(f"  removing stale same-name file {name}")
+            # Same name but wrong size: a partial/corrupt copy, safe to
+            # remove before uploading. A right-size copy never reaches
+            # here (handled above), so a good file is never deleted
+            # ahead of an upload that might time out.
+            print(f"  removing stale same-name file {name} "
+                  f"(remote size {remote_size}, expected {size})")
             remove_files(folder, [name])
             names.remove(name)
         print(f"  uploading {name}")

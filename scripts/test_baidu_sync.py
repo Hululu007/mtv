@@ -95,5 +95,76 @@ class IosPreservingPathTests(unittest.TestCase):
         self.assertIn('share.netloc != "pan.baidu.com"', text)
 
 
+class StaleManifestTests(unittest.TestCase):
+    """2026-12-14: Baidu mobile 0.7.22 was uploaded by hand after the
+    workflow upload timed out three runs in a row, but the manifest
+    still said 0.7.21. The old logic trusted the manifest, so the next
+    run would have deleted the good 0.7.22 and re-uploaded into the
+    same timeout, leaving the folder empty. The folder is the truth:
+    a same-name file with the exact published size is already synced,
+    whatever the manifest says; only a wrong-size copy is removed.
+    """
+
+    MOBILE_NAME = "MarcoMovie-0.7.22-android-mobile.apk"
+    MOBILE_SOURCE = (MOBILE_NAME,
+                     "https://github.com/Pilipala9919/MarcoMovie/releases/"
+                     "download/android-mobile-v0.7.22/" + MOBILE_NAME,
+                     SIZE, DIGEST, "0.7.22")
+
+    def _stale_manifest(self):
+        return {"android-mobile": {
+            "folder": "/MarcoMovie/手机版",
+            "share_url": "https://pan.baidu.com/s/17ZJU3P6aok-3Rm5vBwsa0Q?pwd=ber2",
+            "code": "ber2",
+            "file": "MarcoMovie-0.7.21-android-mobile.apk",
+            "version": "0.7.21", "sha256": "0" * 64}}
+
+    def test_right_size_file_with_stale_manifest_is_not_reuploaded(self):
+        manifest = self._stale_manifest()
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "ensure_folder"), \
+                patch.object(m, "list_folder", return_value=[
+                    (self.MOBILE_NAME, "file"),
+                    ("MarcoMovie-0.7.21-android-mobile.apk", "file")]), \
+                patch.object(m, "remote_file_size", return_value=SIZE), \
+                patch.object(m, "download_with_fallback") as download, \
+                patch.object(m, "upload_file") as upload, \
+                patch.object(m, "remove_files") as remove:
+            entry = m.sync_platform("android-mobile", "/MarcoMovie/手机版",
+                                    self.MOBILE_SOURCE, manifest, tmpdir,
+                                    dry_run=False)
+        download.assert_not_called()
+        upload.assert_not_called()
+        # Only the previous version is pruned; the good file stays.
+        remove.assert_called_once_with(
+            "/MarcoMovie/手机版", ["MarcoMovie-0.7.21-android-mobile.apk"])
+        self.assertEqual(entry["file"], self.MOBILE_NAME)
+        self.assertEqual(entry["version"], "0.7.22")
+        self.assertEqual(entry["sha256"], DIGEST)
+        self.assertEqual(entry["share_url"],
+                         manifest["android-mobile"]["share_url"])
+
+    def test_wrong_size_same_name_file_is_replaced(self):
+        manifest = self._stale_manifest()
+        listings = [[(self.MOBILE_NAME, "file")],
+                    [(self.MOBILE_NAME, "file")]]
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "ensure_folder"), \
+                patch.object(m, "list_folder", side_effect=listings), \
+                patch.object(m, "remote_file_size", return_value=SIZE - 1), \
+                patch.object(m, "download_with_fallback",
+                             side_effect=lambda key, source, local:
+                             Path(local).write_bytes(CONTENT)), \
+                patch.object(m, "upload_file") as upload, \
+                patch.object(m, "remove_files") as remove:
+            entry = m.sync_platform("android-mobile", "/MarcoMovie/手机版",
+                                    self.MOBILE_SOURCE, manifest, tmpdir,
+                                    dry_run=False)
+        remove.assert_called_once_with("/MarcoMovie/手机版",
+                                       [self.MOBILE_NAME])
+        upload.assert_called_once()
+        self.assertEqual(entry["version"], "0.7.22")
+
+
 if __name__ == "__main__":
     unittest.main()
