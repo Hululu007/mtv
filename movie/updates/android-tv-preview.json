@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-tv",
-  "versionName": "0.7.20",
-  "versionCode": 132,
+  "versionName": "0.7.21",
+  "versionCode": 133,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "## 安卓电视 0.7.20 · build 132\n\n### 大屏体验\n- 新装首次进入先显示品牌欢迎页，任意键进入五页动态引导。约 9 秒一轮，展示订阅源、Emby、直播源、网盘与 WebDAV 配置，可一键跳过。\n- 优化直播源管理、频道分组与切换、节目单和台标展示。播放时缩小频道信息卡，默认不显示分辨率及隔行标签。\n- 沉浸推荐可按类别选择；绿色模式仅过滤首页推荐，不限制正常搜索。\n\n### 遥控与设置\n- 调整小弹窗尺寸、对齐和遥控焦点滚动，修复部分盒子打开搜索就弹出系统输入法的问题。\n- 修复引导页按钮聚焦时圆角裁切。「软件更新」右上角新增独立「赞助支持」页，应用内可查看微信、支付宝二维码。赞助完全自愿，不影响任何功能。\n\nAndroid 6.0 及以上，适用于安卓电视及盒子。沿用正式签名，可从现有正式版覆盖更新；安卓手机和平板不使用此安装包。应用不内置影视资源。",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.20/MarcoMovie-0.7.20-android-tv.apk",
-  "size": 58715516,
-  "sha256": "9123dece8679ed1c9e4b2f1cedc485a62779a9dc0992ffc153f3588d9f8d9a77",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.20-android-tv.apk",
+  "notes": "# Marco Movie Android TV 0.7.21\n\n版本代码 133，适用于 Android 6.0 及以上的 32 位 ARM 安卓电视与盒子。沿用正式签名，可从现有正式版无缝覆盖升级并保留本地配置与收藏；安卓手机和平板不使用此安装包。应用不内置任何影视资源。\n\n### 详情、搜索与刮削\n- **全源搜索焦点稳定**：修复详情页点击「全源搜索」后在搜索未结束前立刻移动遥控器导致焦点丢失的问题（启用 `DiffUtil` 稳定条目 ID 并保持当前行锚定）。\n- **片源解析与搜索提速**：修复部分正常剧集被误判为「待补链」的问题，放宽带「网盘」字样的真实多集与直链线路，补齐 `ext` 相对路径与跨订阅 `::` 站点键映射，并优化搜索与数据拉取超时及多仓并发合并。\n- **剧集分集与艺术字优化**：修复剧集详情卡片每集小标题与画面预览未正常刮削的问题；艺术字（ClearLogo）查询自动过滤片名中的年份与画质/线路修饰词（如 `2026`、`4K`、`臻彩`、`杜比视界`、`高码`、`网盘线路` 等），同时保留作品本体年份与关键词。\n\n### 直播与节目单\n- **频道分辨率与隔行规格自动排布**：自动从频道标题剥离分辨率、隔行/逐行及帧率标签（如 `1080i`、`1920x1080`、`隔行`、`50fps` 等），并左对齐自动换行排布至直播详情单、播放抽屉详情单与左下角频道卡。\n- **节目单（EPG）获取与匹配修复**：继承 TVBox 直播配置中的 `epg` 字段与相对路径，支持多 EPG 镜像容灾回退、HTTPS 根证书与 403 去 Referer 重试、双层 gzip / ZIP / GBK 与 UTF-16 XMLTV 解析、繁简与去噪频道名匹配，以及 DIYP 按频道 JSON 节目单按需加载。\n\n### 播放、弹幕与近期 Issue 修复\n- **自带弹幕读取与设置**：增强订阅源与剧集自带弹幕链接解析（兼容 5 元组、DPlayer、3 元组、JSON 对象与 XML 弹幕及嵌套字段），支持更细粒度的弹幕行数、字号、速度与区域调节（#272）。\n- **快进预览小窗**：修复播放中快进预览缩略图未生效问题，放宽网盘/Emby/本地代理媒体识别、重定向与 Range 预算，并支持跨主机 CDN 与 AES-128 HLS 预览。\n- **稳定性与兼容性修复**：修复 IPTV 1080i 画面撕裂与解码异常（#295）、长时间播放缓冲死锁（#294）、MPV 切集主线程同步阻塞（#287）、多仓同步后站点异常与跨端观影记录重复（#297/#296/#266）、无 NEON/VFPv3 老旧 ARM32 盒子 Node 崩溃保护（#282），以及搜索恢复与 `startActivity` 安全防护（#286/#284/#275）。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.21/MarcoMovie-0.7.21-android-tv.apk",
+  "size": 58793340,
+  "sha256": "8269b08e225bcadf7823d9b3d3a097e29dbc830e7a333f1f23efd40bcb20301f",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.21-android-tv.apk",
   "packages": {
-    "MarcoMovie-0.7.20-android-tv.apk": {
-      "size": 58715516,
-      "sha256": "9123dece8679ed1c9e4b2f1cedc485a62779a9dc0992ffc153f3588d9f8d9a77",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.20/MarcoMovie-0.7.20-android-tv.apk"
+    "MarcoMovie-0.7.21-android-tv.apk": {
+      "size": 58793340,
+      "sha256": "8269b08e225bcadf7823d9b3d3a097e29dbc830e7a333f1f23efd40bcb20301f",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-tv-v0.7.21/MarcoMovie-0.7.21-android-tv.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.20"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.21"
 }

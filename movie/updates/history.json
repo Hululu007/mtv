@@ -2,6 +2,30 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "android-tv-v0.7.21",
+      "version": "0.7.21",
+      "platforms": [
+        "android-tv"
+      ],
+      "published_at": "2026-12-14T11:46:18Z",
+      "prerelease": false,
+      "target_commitish": "main",
+      "notes": "# Marco Movie Android TV 0.7.21\n\n版本代码 133，适用于 Android 6.0 及以上的 32 位 ARM 安卓电视与盒子。沿用正式签名，可从现有正式版无缝覆盖升级并保留本地配置与收藏；安卓手机和平板不使用此安装包。应用不内置任何影视资源。\n\n### 详情、搜索与刮削\n- **全源搜索焦点稳定**：修复详情页点击「全源搜索」后在搜索未结束前立刻移动遥控器导致焦点丢失的问题（启用 `DiffUtil` 稳定条目 ID 并保持当前行锚定）。\n- **片源解析与搜索提速**：修复部分正常剧集被误判为「待补链」的问题，放宽带「网盘」字样的真实多集与直链线路，补齐 `ext` 相对路径与跨订阅 `::` 站点键映射，并优化搜索与数据拉取超时及多仓并发合并。\n- **剧集分集与艺术字优化**：修复剧集详情卡片每集小标题与画面预览未正常刮削的问题；艺术字（ClearLogo）查询自动过滤片名中的年份与画质/线路修饰词（如 `2026`、`4K`、`臻彩`、`杜比视界`、`高码`、`网盘线路` 等），同时保留作品本体年份与关键词。\n\n### 直播与节目单\n- **频道分辨率与隔行规格自动排布**：自动从频道标题剥离分辨率、隔行/逐行及帧率标签（如 `1080i`、`1920x1080`、`隔行`、`50fps` 等），并左对齐自动换行排布至直播详情单、播放抽屉详情单与左下角频道卡。\n- **节目单（EPG）获取与匹配修复**：继承 TVBox 直播配置中的 `epg` 字段与相对路径，支持多 EPG 镜像容灾回退、HTTPS 根证书与 403 去 Referer 重试、双层 gzip / ZIP / GBK 与 UTF-16 XMLTV 解析、繁简与去噪频道名匹配，以及 DIYP 按频道 JSON 节目单按需加载。\n\n### 播放、弹幕与近期 Issue 修复\n- **自带弹幕读取与设置**：增强订阅源与剧集自带弹幕链接解析（兼容 5 元组、DPlayer、3 元组、JSON 对象与 XML 弹幕及嵌套字段），支持更细粒度的弹幕行数、字号、速度与区域调节（#272）。\n- **快进预览小窗**：修复播放中快进预览缩略图未生效问题，放宽网盘/Emby/本地代理媒体识别、重定向与 Range 预算，并支持跨主机 CDN 与 AES-128 HLS 预览。\n- **稳定性与兼容性修复**：修复 IPTV 1080i 画面撕裂与解码异常（#295）、长时间播放缓冲死锁（#294）、MPV 切集主线程同步阻塞（#287）、多仓同步后站点异常与跨端观影记录重复（#297/#296/#266）、无 NEON/VFPv3 老旧 ARM32 盒子 Node 崩溃保护（#282），以及搜索恢复与 `startActivity` 安全防护（#286/#284/#275）。\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-tv-v0.7.21"
+    },
+    {
+      "tag": "ios-v0.8.12",
+      "version": "0.8.12",
+      "platforms": [
+        "ios"
+      ],
+      "published_at": "2026-12-14T08:33:33Z",
+      "prerelease": false,
+      "target_commitish": "d41644fea4b6d825d5c48dd53ce32d8758eafe47",
+      "notes": "# Marco Movie iOS / iPadOS 0.8.12（构建号 119）\n\n发布日期：2026-12-14。\n\n## 主要优化与修复\n\n- **播放拉起 HUD 零掉帧优化**：\n  - 消除底栏玻璃容器（`bottomBarSurface`）内部 12+ 个工具栏按钮的嵌套 `UIGlassEffect` 叠层，改为轻量半透明胶囊，仅保留独立悬浮按钮的 Liquid Glass 效果。\n  - 将 `isHudVisible` / `isScreenLocked` 从舞台布局签名中剥离，彻底消除拉起或隐藏 HUD 时约 40 个 Auto Layout 约束的反复拆装。\n  - 关闭 `hudContainerView` 全屏离屏组透明度（`allowsGroupOpacity = false`），淡出结束后同步隐藏玻璃与悬浮控件暂停后台采样，改用 CoreGraphics 文字阴影并对进度条做可见性门控与差量刷新。\n  - libmpv 渲染管线升级三缓冲 IOSurface 环（`kMpvRingSlots = 3`）与 `QOS_CLASS_USER_INTERACTIVE` 渲染队列，Metal 视图启用最新帧合并与周期性纹理缓存清理，并在 C++ 事件线程先限频/去重再派发主线程。\n- **开启中文字幕卡顿根治**：\n  - 默认设置 `sub-fonts-dir=\"\"`、`osd-fonts-dir=\"\"`、`sub-font-provider=\"none\"`、`embeddedfonts=\"no\"` 与 `sub-visibility=\"no\"`，彻底消除 libass 扫描系统 `/System/Library/Fonts/LanguageSupport` 多语种 `.ttc` 字体与隐形 CJK 字形光栅化阻塞；按轨道类型自动切换，仅 PGS / DVD / DVB / VOBSUB 等图形位图字幕启用 `sub-visibility=\"yes\"`，所有文本字幕继续通过 `sub-text` 由 UIKit 原生高速渲染。\n  - 预编译 `SubtitleDocumentCodec.stripMarkup` 正则并加入纯文本快路径；移除 `ensureSubtitleOverlayVisible()` 内每 80ms 触发的根视图 `layoutIfNeeded()`，增加 cue 级去重缓存，且已解析外挂文本字幕不再重复喂给 libass。\n- **二级分类支持（#279）**：\n  - 增强 `CmsParser` 对 JSON `type_pid` / `pid` / 嵌套子类、XML `<ty id=\"...\" pid=\"...\">` 及多格式 `filters`/`filter` 的解析，新增 `CatalogCategoryHierarchy`。\n  - 首页大分类下方新增内联二级分类 / 主子筛选条，支持 `大分类 · 二级分类` 标题联动与切换大分类时清理旧筛选条件；筛选弹窗新增「二级分类」维度标签。\n- **iOS 手机端返回手势修复（#70）**：\n  - 统一 `MarcoInteractivePopCoordinator` 并在 `didShow` 持续维护；将左缘优先区扩至 44pt 并修复触摸尚未绑定时 `shouldBeRequiredToFailBy` 导致的 `UIScrollView`/横向轮播抢手势问题。\n  - 修复隐藏导航栏的详情页与半屏页在默认系统代理下的手势拦截以及左缘控件吞触摸问题。\n\n## 下载\n\n- iOS 15.0 及以上（含 iPhone Duo / iPad）选择 `MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa`。\n- iOS 14 选择 `MarcoMovie-0.8.12-ios14-unsigned.ipa`。\n\n## 验证范围\n\n构建提交为 [d8edd796](https://github.com/Pilipala9919/MarcoMovie/commit/d8edd79632a7cd333d7be325dc705e37ef1304ad)。离线守卫与 37 项 Python 回归测试、全部 `MarcoIOSCore` Swift 单元测试、iPhone / iPad 竖屏 / iPad 横屏模拟器 QA、Xcode 27 Duo 姿态与旋转测试以及主包 / iOS 26 / iOS 14 兼容包 Mach-O 验包均已通过。[CI 记录](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49238604445)\n\n## 安装包 SHA-256\n\n| 文件 | SHA-256 |\n|---|---|\n| `MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa` | `335c8e1488ae74db370dd885b7fe8f31b469fc22705f78d65c921c59625f528e` |\n| `MarcoMovie-0.8.12-ios-unsigned.ipa` | `335c8e1488ae74db370dd885b7fe8f31b469fc22705f78d65c921c59625f528e` |\n| `MarcoMovie-0.8.12-ios14-unsigned.ipa` | `7fed4e67a287766d8e55fa79433ba2517f2c3ddb7d413c826cdc1b835b795697` |\n\n> 发布目标主线提交：[`d41644fe`](https://github.com/Pilipala9919/MarcoMovie/commit/d41644fea4b6d825d5c48dd53ce32d8758eafe47)\n",
+      "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/ios-v0.8.12"
+    },
+    {
       "tag": "android-mobile-v0.7.23",
       "version": "0.7.23",
       "platforms": [
