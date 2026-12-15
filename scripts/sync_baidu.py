@@ -179,8 +179,12 @@ def remote_file_size(folder, name):
 
 
 def upload_file(local_path, folder):
+    # 600s cap: a healthy upload finishes in about a minute; when the
+    # upload hangs it never recovers (2026-12-14/15: five runs burned
+    # the full 1800s and still timed out, each fixed by a local
+    # re-upload in seconds). Fail fast so the gap is visible sooner.
     out = run_baidu(["upload", "--policy", "overwrite", "-p", "8",
-                     str(local_path), folder], timeout=1800)
+                     str(local_path), folder], timeout=600)
     # Two success wordings: a real upload prints "上传文件成功", a
     # rapid upload (秒传, content hash already on Baidu's servers)
     # prints "秒传成功". Both mean the file is in place; the script
