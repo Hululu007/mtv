@@ -75,9 +75,9 @@
     "folder": "/MarcoMovie/手机版",
     "share_url": "https://pan.baidu.com/s/17ZJU3P6aok-3Rm5vBwsa0Q?pwd=ber2",
     "code": "ber2",
-    "file": "MarcoMovie-0.7.24-android-mobile.apk",
-    "version": "0.7.24",
-    "sha256": "ea152ddffa5ce0af3681a4718ca853c77d598fe36ba2f3ef5bc5d90791433774"
+    "file": "MarcoMovie-0.7.25-android-mobile.apk",
+    "version": "0.7.25",
+    "sha256": "723dfd128e500749f5d3b9a687cf4f00e9be91ff8465ed5d8308c3dd7b3c608a"
   },
   "ios": {
     "folder": "/MarcoMovie/iOS",

@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.24",
-  "versionCode": 124,
+  "versionName": "0.7.25",
+  "versionCode": 125,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.24\n\n适用于 Android 6 及以上，版本代码 124。可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **全新沉浸式导航与 360° 堆叠灵动丸**：首页 / 直播 / 我的采用统一顶栏常驻导航，右上角品牌标识点击呼出收纳式换源、多仓与配置弹窗；除首页顶部大图横幅外支持 120fps 左右丝滑滑动切换板块，设置收归底部灵动丸右侧快捷入口；底部灵动丸升级为单向 360° 任意方向堆叠卡片交互（品牌回顶卡、继续播放卡、快捷收藏卡等，日间/夜间模式平滑过渡），并针对折叠屏与平板优化分栏排版；修复切换板块偶发卡住及侧滑返回误弹回首页的问题。\n- **「我的」页面与观影历史焕新**：欢迎区域去卡片化为 Apple 风格呼吸感排版，内置 8 款朋克风小怪物头像可选；观影历史支持海报墙、紧凑列表、时间轴等多种排列方式一键切换，清理设置页中冗余的毛玻璃等无效开关。\n- **详情页四平台矢量评分铭牌与设置自定义**：详情页全面展示 **豆瓣评分、TMDB 评分、MDBList 评分、烂番茄指数**，分别为四大平台绘制专属矢量小图标铭牌（含新鲜番茄与绿汁飞溅状态），支持在设置「详情页评分铭牌」中自定义开启哪些评分并实时预览效果；无法免配直出的平台在详情页和设置内均提供清晰的 API 获取指引、快捷录入与连通性测试，点击评分铭牌可查看多平台口碑明细。\n- **简体中文艺术字优先与每集剧情自动刮削**：升级 TMDB 艺术字拉取与区域歧义识别规则，严格优先匹配简体中文（`zh-CN`）透明标题艺术字，避免误拉繁体别名或裁切过紧被误判过滤；自动为剧集每集刮削小标题、时长与剧情简介，支持详情页 16:9 分集剧照卡片、全文简介弹窗及播放器内分集标题同步显示；修复「影业档案室」（迪士尼 / 漫威 / DC）海报缺失与卡片数量过少问题。\n- **网盘 Cookie 穿透、UC 双码多端加速与彻底退出登录修复**：修复网盘线路转存失败与 Cookie 未同步问题，在「我的云盘」新增 **UC 网页扫码① + UC TV 多端加速扫码②** 双码配置并穿透同步至全部订阅与多仓；彻底修复「退出登录」实际不生效问题——清除爬虫观察态残留、递归清空 `wexfnwconfig.json` / `config_center.json` / `cloud-drive.json` 嵌套字段、清理 `tv_config` 与全部 JS 源凭据、吊销本地代理授权与播放租约，并增加退出时间戳墓碑防止重进页面或重启时旧文件回弹复活。\n- **播放悬浮 HUD 与小窗比例修复**：播放页顶部时间 / 电量 / 网速改为与电视端一致的无框排版设计，移除音频格式标签并支持手动拖拽调整位置；修复小窗半屏切全屏画面挤在左下角的比例异常，小窗下方选集区默认顶置并精简展示。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.24/MarcoMovie-0.7.24-android-mobile.apk",
-  "size": 102782134,
-  "sha256": "ea152ddffa5ce0af3681a4718ca853c77d598fe36ba2f3ef5bc5d90791433774",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.24-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.25\n\n适用于 Android 6 及以上，版本代码 125。可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **MDBList 评分解析与 MPV 缓存播放修复**：升级 MDBList API v1 评分接口并精细化错误反馈（区分密钥无效与每日额度上限），恢复 MDBList 综合评分与官方烂番茄指数显示；修复 MPV 播放本地缓存视频与离线 HLS 分片时的卡顿与闪退问题（本地路径百分号解码直连绕过 HTTP 代理、有界解复用缓冲、保留 B 帧 DTS 排序并加固 VO 重绑与销毁守卫）。\n- **折叠屏 / 平板排版优化与详情页高清防模糊**：完善大折叠、阔折叠与安卓平板的多比例分栏排版和沉浸式高清海报自动切换；根治安卓平板进入详情页后背景「从清晰变模糊」的问题——为沉浸式背景加入分辨率单调升级守卫与横图清晰度下限，回退竖图时自动升级 TMDB 高清海报，优化 2.6K–4K 原图解码避免 `inSampleSize=2` 腰斩失真，并在平板下隐藏多余的底层盒式模糊视图。\n- **媒体徽章包体系**：内置高清单色媒体徽章包（46 枚规格图标），支持本地 ZIP 徽章包与在线链接导入、自定义切换与实时预览。\n- **片源管理与源自带配置中心交互修复**：支持在片源管理中删除或恢复多仓内的子仓及单源下的指定线路；对齐电视端网盘登录态穿透同步至源自带配置中心；统一修复配置中心卡片点击交互、JSON 动作弹窗（单/双按钮、输入与状态刷新）、弹窗滚动防遮挡与按钮错位问题。\n- **画中画自适应缩放、全屏 HUD 与自动分页升级**：画中画播放时自适应按比例缩小弹幕、透明艺术字及右上角状态信息并贴合视频比例；柔化全屏右上角时间亮度，新增与电视端一致的「显示播放时间进度」开关并移除无意义的「随播放栏同步隐藏」开关；播放器菜单与设置页新增「返回桌面自动画中画」开关并实时生效；首页片源片单与个人网盘目录移除手动加载按钮，往下滑动触底自动无缝加载下一页并自动补齐跨页海报行。\n- **蓝光 PGS 多对象双轨字幕修复**：为 Media3 内核新增全规格多对象蓝光 PGS 字幕解析器（`MultiObjectPgsParser`），完整维护 Epoch 内的多对象缓存（`ODS`）、多调色板（`PDS`）、窗口定义（`WDS`）、多片段重组、裁剪区域与所有 `PCS` 组合对象，并接入提取器、`TextRenderer` 及外挂字幕通道；彻底修复 Media3 播放蓝光原盘视频时歌词与台词同时出现导致「歌词挤掉台词」及歌词错位跳到底部台词位置的问题。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.25/MarcoMovie-0.7.25-android-mobile.apk",
+  "size": 103405216,
+  "sha256": "723dfd128e500749f5d3b9a687cf4f00e9be91ff8465ed5d8308c3dd7b3c608a",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.25-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.24-android-mobile.apk": {
-      "size": 102782134,
-      "sha256": "ea152ddffa5ce0af3681a4718ca853c77d598fe36ba2f3ef5bc5d90791433774",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.24/MarcoMovie-0.7.24-android-mobile.apk"
+    "MarcoMovie-0.7.25-android-mobile.apk": {
+      "size": 103405216,
+      "sha256": "723dfd128e500749f5d3b9a687cf4f00e9be91ff8465ed5d8308c3dd7b3c608a",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.25/MarcoMovie-0.7.25-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.24"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.25"
 }

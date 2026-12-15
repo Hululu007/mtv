@@ -2,16 +2,16 @@
   "android-tv": {
     "folder": "/MarcoMovie/电视版",
     "share_url": "https://pan.quark.cn/s/b9207bfb5e53",
-    "file": "MarcoMovie-0.7.21-android-tv.apk",
-    "version": "0.7.21",
-    "sha256": "8269b08e225bcadf7823d9b3d3a097e29dbc830e7a333f1f23efd40bcb20301f"
+    "file": "MarcoMovie-0.7.22-android-tv.apk",
+    "version": "0.7.22",
+    "sha256": "0cfa6d9d48b455ba23493af772527cafe5f4e5db29f214451eb5ca2e6adc72f6"
   },
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
     "share_url": "https://pan.quark.cn/s/370912cb6556",
-    "file": "MarcoMovie-0.7.24-android-mobile.apk",
-    "version": "0.7.24",
-    "sha256": "ea152ddffa5ce0af3681a4718ca853c77d598fe36ba2f3ef5bc5d90791433774"
+    "file": "MarcoMovie-0.7.25-android-mobile.apk",
+    "version": "0.7.25",
+    "sha256": "723dfd128e500749f5d3b9a687cf4f00e9be91ff8465ed5d8308c3dd7b3c608a"
   },
   "ios": {
     "folder": "/MarcoMovie/iOS",
