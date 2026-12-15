@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "platform": "ios",
-  "versionName": "0.8.12",
+  "versionName": "0.8.13",
   "prerelease": false,
-  "notes": "# Marco Movie iOS / iPadOS 0.8.12（构建号 119）\n\n发布日期：2026-12-14。\n\n## 主要优化与修复\n\n- **播放拉起 HUD 零掉帧优化**：\n  - 消除底栏玻璃容器（`bottomBarSurface`）内部 12+ 个工具栏按钮的嵌套 `UIGlassEffect` 叠层，改为轻量半透明胶囊，仅保留独立悬浮按钮的 Liquid Glass 效果。\n  - 将 `isHudVisible` / `isScreenLocked` 从舞台布局签名中剥离，彻底消除拉起或隐藏 HUD 时约 40 个 Auto Layout 约束的反复拆装。\n  - 关闭 `hudContainerView` 全屏离屏组透明度（`allowsGroupOpacity = false`），淡出结束后同步隐藏玻璃与悬浮控件暂停后台采样，改用 CoreGraphics 文字阴影并对进度条做可见性门控与差量刷新。\n  - libmpv 渲染管线升级三缓冲 IOSurface 环（`kMpvRingSlots = 3`）与 `QOS_CLASS_USER_INTERACTIVE` 渲染队列，Metal 视图启用最新帧合并与周期性纹理缓存清理，并在 C++ 事件线程先限频/去重再派发主线程。\n- **开启中文字幕卡顿根治**：\n  - 默认设置 `sub-fonts-dir=\"\"`、`osd-fonts-dir=\"\"`、`sub-font-provider=\"none\"`、`embeddedfonts=\"no\"` 与 `sub-visibility=\"no\"`，彻底消除 libass 扫描系统 `/System/Library/Fonts/LanguageSupport` 多语种 `.ttc` 字体与隐形 CJK 字形光栅化阻塞；按轨道类型自动切换，仅 PGS / DVD / DVB / VOBSUB 等图形位图字幕启用 `sub-visibility=\"yes\"`，所有文本字幕继续通过 `sub-text` 由 UIKit 原生高速渲染。\n  - 预编译 `SubtitleDocumentCodec.stripMarkup` 正则并加入纯文本快路径；移除 `ensureSubtitleOverlayVisible()` 内每 80ms 触发的根视图 `layoutIfNeeded()`，增加 cue 级去重缓存，且已解析外挂文本字幕不再重复喂给 libass。\n- **二级分类支持（#279）**：\n  - 增强 `CmsParser` 对 JSON `type_pid` / `pid` / 嵌套子类、XML `<ty id=\"...\" pid=\"...\">` 及多格式 `filters`/`filter` 的解析，新增 `CatalogCategoryHierarchy`。\n  - 首页大分类下方新增内联二级分类 / 主子筛选条，支持 `大分类 · 二级分类` 标题联动与切换大分类时清理旧筛选条件；筛选弹窗新增「二级分类」维度标签。\n- **iOS 手机端返回手势修复（#70）**：\n  - 统一 `MarcoInteractivePopCoordinator` 并在 `didShow` 持续维护；将左缘优先区扩至 44pt 并修复触摸尚未绑定时 `shouldBeRequiredToFailBy` 导致的 `UIScrollView`/横向轮播抢手势问题。\n  - 修复隐藏导航栏的详情页与半屏页在默认系统代理下的手势拦截以及左缘控件吞触摸问题。\n\n## 下载\n\n- iOS 15.0 及以上（含 iPhone Duo / iPad）选择 `MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa`。\n- iOS 14 选择 `MarcoMovie-0.8.12-ios14-unsigned.ipa`。\n\n## 验证范围\n\n构建提交为 [d8edd796](https://github.com/Pilipala9919/MarcoMovie/commit/d8edd79632a7cd333d7be325dc705e37ef1304ad)。离线守卫与 37 项 Python 回归测试、全部 `MarcoIOSCore` Swift 单元测试、iPhone / iPad 竖屏 / iPad 横屏模拟器 QA、Xcode 27 Duo 姿态与旋转测试以及主包 / iOS 26 / iOS 14 兼容包 Mach-O 验包均已通过。[CI 记录](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49238604445)\n\n## 安装包 SHA-256\n\n| 文件 | SHA-256 |\n|---|---|\n| `MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa` | `335c8e1488ae74db370dd885b7fe8f31b469fc22705f78d65c921c59625f528e` |\n| `MarcoMovie-0.8.12-ios-unsigned.ipa` | `335c8e1488ae74db370dd885b7fe8f31b469fc22705f78d65c921c59625f528e` |\n| `MarcoMovie-0.8.12-ios14-unsigned.ipa` | `7fed4e67a287766d8e55fa79433ba2517f2c3ddb7d413c826cdc1b835b795697` |\n\n> 发布目标主线提交：[`d41644fe`](https://github.com/Pilipala9919/MarcoMovie/commit/d41644fea4b6d825d5c48dd53ce32d8758eafe47)\n",
+  "notes": "# Marco Movie iOS / iPadOS 0.8.13（构建号 120）\n\n发布日期：2026-12-14。\n\n## 主要优化与修复\n\n- **首页沉浸式推荐三大评分铭牌与完整分类展示**：\n  - 首页沉浸式推荐剧集新增**豆瓣**、**TMDB**、**烂番茄**三个独立评分指数及对应品牌铭牌，并支持零延迟并发聚合豆瓣、TMDB 及免代理评分桥接回填。\n  - 同步在沉浸式推荐区清晰展示剧集对应的**剧集类别**（电影 / 剧集 / 动漫 / 综艺 / 纪录片 / 短剧）、**国家地区**与**剧集类型**毛玻璃标签，并在窄屏与 iPad 横竖屏间自适应换行防截断。\n- **自动识别并独立承接订阅源配置中心**：\n  - 自动识别各订阅源自带的配置中心（`配置中心`、`csp_Config`、`csp_Wexconfig`、`csp_MyDrive`、`csp_PanConfig`、CatPaw `/api/baseset`、Python/JS 配置脚本等），将其从播放线路、快捷换源与搜索线路池中彻底分离，不再误当作影视剧集进入详情页。\n  - 在源管理弹窗顶部、首页菜单及配置中心内提供独立的「源配置中心」入口，支持分别进入每个订阅源的专属配置中心，直观核验 11 大网盘 Cookie 是否已同步至该源（含沙盒文件与 `ext` 参数实况核验及一键同步）。\n- **修复源管理弹窗多选状态「默认分组」小字重复重叠**：\n  - 修复进入多选状态时系统 `titleForHeaderInSection` 与自定义分组头视图同时渲染导致的「默认分组」小字双重错位叠加问题，统一由单一分组头视图承接并清理复用态内置标签。\n- **精简软件更新页更新摘要**：\n  - 自动提炼版本核心亮点（最多 4 条简洁要点），过滤冗长技术细节、验证段落与 SHA-256 表格，并修复未携带构建号时显示 `(0)` 的问题。\n- **修复更新页背景与文字对比度**：\n  - 修复摘要卡片误用 `subtleFill.withAlphaComponent(0.55)` 导致深浅模式下背景与文字颜色过于接近无法阅读的问题，换用深浅双模式高对比度不透明卡片底色与正文字色（对比度 > 13:1），并区分正常/成功/报错状态语义色。\n- **修复拉取更新下载未完成与请求超时**：\n  - 升级为持久化 `.part` + HTTP `Range` 断点续传下载引擎，内置 25 秒无数据假死看门狗、全新连接自动重试（302 重定向保留 `Range` 且强制 HTTPS）与损坏分片自愈。\n  - 下载期间启用引用计数防锁屏与后台任务保活，中断后保留已下进度支持一键续传；检查更新 GitHub 回退改为轻量分页，显著降低检查与下载超时概率。\n\n## 下载\n\n- iOS 15.0 及以上（含 iPhone Duo / iPad）选择 `MarcoMovie-0.8.13-ios-iphone-ipad-unsigned.ipa`。\n- iOS 14 选择 `MarcoMovie-0.8.13-ios14-unsigned.ipa`。\n\n## 验证范围\n\n- CI 构建提交：`7d70cc9220c8e6b610cb63760f2de0f639381d71`\n- CI 全量验证记录：[GitHub Actions Run #49352096299](https://github.com/Pilipala9919/MarcoMovie/actions/runs/49352096299)（5/5 全部通过）\n  - `Offline Guardrails, README Sync & iOS Python Tests`（40 项 Python / Mach-O / 公共内容合规测试）\n  - `Build iOS 14.0+ Native Compat IPA (Xcode 16 / iOS 14.0+ Universal)`\n  - `build-ios / Build iOS & iPadOS IPA (Xcode 27)`（含 Duo 姿态与旋转测试）\n  - `build-ios / Build iOS & iPadOS IPA (Xcode 26)`（含 `MarcoIOSCore` 全量 Swift 单元测试）\n  - `iOS & iPadOS Simulator (iPhone + iPad Portrait/Landscape HD Screenshots)`（含首页 Hero 三大评分铭牌与分类标签几何校验）\n\n## 安装包 SHA-256\n\n| 文件 | 大小 / 说明 | SHA-256 |\n|---|---|---|\n| `MarcoMovie-0.8.13-ios-iphone-ipad-unsigned.ipa` | iOS 15.0+ 主包（推荐） | `2f6d5b7190f15844a654aed7eba7acbec9300412198b5882e46a4de06e060053` |\n| `MarcoMovie-0.8.13-ios-unsigned.ipa` | iOS 15.0+ 主包（同字节兼容文件名） | `2f6d5b7190f15844a654aed7eba7acbec9300412198b5882e46a4de06e060053` |\n| `MarcoMovie-0.8.13-ios14-unsigned.ipa` | iOS 14.0+ 兼容包 | `3e33896691f53922732d8c50183325104aa5bb8898b0ea22ae7dddf120c3d5cc` |\n| `MarcoMovie-ios-v0.8.13-source.zip` | 60873677 | `a7faa89c728a04a92dd64a4a6dc5500a269064a2f8073d8e66e811e6a4148f4e` |\n\n> 发布目标主线提交：[`5364fff2`](https://github.com/Pilipala9919/MarcoMovie/commit/5364fff2adfd39dc249ae11c92470734dfb1d0f2)\n",
   "packages": {
-    "MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa": {
-      "size": 62500967,
-      "sha256": "335c8e1488ae74db370dd885b7fe8f31b469fc22705f78d65c921c59625f528e",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.12/MarcoMovie-0.8.12-ios-iphone-ipad-unsigned.ipa"
+    "MarcoMovie-0.8.13-ios-iphone-ipad-unsigned.ipa": {
+      "size": 62665047,
+      "sha256": "2f6d5b7190f15844a654aed7eba7acbec9300412198b5882e46a4de06e060053",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.13/MarcoMovie-0.8.13-ios-iphone-ipad-unsigned.ipa"
     },
-    "MarcoMovie-0.8.12-ios14-unsigned.ipa": {
-      "size": 65077475,
-      "sha256": "7fed4e67a287766d8e55fa79433ba2517f2c3ddb7d413c826cdc1b835b795697",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.12/MarcoMovie-0.8.12-ios14-unsigned.ipa"
+    "MarcoMovie-0.8.13-ios14-unsigned.ipa": {
+      "size": 65247655,
+      "sha256": "3e33896691f53922732d8c50183325104aa5bb8898b0ea22ae7dddf120c3d5cc",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.13/MarcoMovie-0.8.13-ios14-unsigned.ipa"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/ios-v0.8.12",
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/ios-v0.8.13",
   "ios14": {
-    "size": 65077475,
-    "sha256": "7fed4e67a287766d8e55fa79433ba2517f2c3ddb7d413c826cdc1b835b795697",
-    "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.12/MarcoMovie-0.8.12-ios14-unsigned.ipa"
+    "size": 65247655,
+    "sha256": "3e33896691f53922732d8c50183325104aa5bb8898b0ea22ae7dddf120c3d5cc",
+    "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/ios-v0.8.13/MarcoMovie-0.8.13-ios14-unsigned.ipa"
   }
 }
