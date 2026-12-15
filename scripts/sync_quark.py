@@ -408,7 +408,14 @@ def wallpaper_sources():
 # ---------------------------------------------------------------- sync
 
 def published_bytes(url, limit):
-    """Read public release metadata/checksums without printing credentials."""
+    """Read public release metadata/checksums without printing credentials.
+
+    The workflow token is scoped to the mtv repo, so it can be rejected
+    when reading MarcoMovie release metadata (2026-12-15: every sync run
+    failed only the iOS step with "Cannot verify...", while the public
+    release existed). The metadata is public, so on an auth rejection
+    retry once without the token instead of failing the platform.
+    """
     headers = dict(UA)
     if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
@@ -416,6 +423,18 @@ def published_bytes(url, limit):
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
                                     timeout=60) as response:
             body = response.read(limit + 1)
+    except urllib.error.HTTPError as exc:
+        if "Authorization" not in headers or exc.code not in (401, 403, 404):
+            raise QuarkError(
+                f"Cannot verify the published GitHub release (HTTP {exc.code})") from exc
+        headers.pop("Authorization")
+        try:
+            with urllib.request.urlopen(
+                    urllib.request.Request(url, headers=headers),
+                    timeout=60) as response:
+                body = response.read(limit + 1)
+        except OSError as retry_exc:
+            raise QuarkError("Cannot verify the published GitHub release") from retry_exc
     except OSError as exc:
         raise QuarkError("Cannot verify the published GitHub release") from exc
     if len(body) > limit:
