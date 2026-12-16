@@ -234,6 +234,15 @@
     .donate-card img{width:220px}
     footer{margin-top:72px}
   }
+  #tour, #center {scroll-margin-top:60px}
+  @media(max-width:540px){
+    .nav-inner{padding:0 14px;gap:10px}
+    .nav-links{white-space:nowrap;font-size:12px;gap:12px}
+    .nav-links .current{display:none}
+    .feature h2{font-size:clamp(25px,7.3vw,36px);text-wrap:balance}
+    .feature .caption,.feature .intro{text-wrap:balance}
+  }
+  @media(max-width:365px){.nav-links{gap:8px}.nav-brand{font-size:0;gap:0}}
 </style>
 <noscript><style>
   .hero-el{animation:none;opacity:1;transform:none}
@@ -260,6 +269,7 @@
   <p class="version hero-el" style="--d:0.2s">当前稳定版 <!--sync:version-->0.26.0<!--/sync:version-->，<!--sync:release-date-->2026 年 12 月 15 日<!--/sync:release-date-->发布，约 <!--sync:size-->1.9 MB<!--/sync:size-->。可覆盖升级并保留配置，无需先卸载。</p>
   <div class="actions hero-el" style="--d:0.3s">
     <a class="textlink" href="#download">下载</a>
+    <a class="textlink" href="#tour">看宣传片</a>
     <a class="textlink" href="#channel">交流区</a>
     <a class="textlink" href="#club">俱乐部</a>
     <a class="textlink" href="#donate">捐赠支持</a>
@@ -268,11 +278,23 @@
 </header>
 
 <div class="hero-shot">
-  <img class="reveal reveal-img" src="assets/hero-cover.jpg" alt="Marco TV 0.19.0 品牌主封面：害羞小企鹅动态壁纸桌面" width="1920" height="1080">
-  <p class="caption reveal" style="--d:0.1s">0.19.0 实机画面 · 害羞小企鹅动态壁纸</p>
+  <img class="reveal reveal-img" src="../showcase/assets/026-main.webp" alt="0.26.0 · 桌面 · 靛夜流光与常用应用" width="1920" height="1080">
+  <p class="caption reveal" style="--d:0.1s">小米 MiTV-ASTP0 · Android 9 · Marco TV 0.26.0（57） · 靛夜流光</p>
 </div>
 
 <main>
+  <section class="feature" id="tour">
+    <h2 class="reveal">电视一开，谁在等你？</h2>
+    <p class="intro reveal">26 秒，看看这台小米电视的新桌面。</p>
+    <div class="media reveal"><video controls playsinline preload="none" poster="../showcase/assets/026-magicnew.webp" src="assets/tour-026.mp4" aria-label="Marco TV 0.26.0 宣传片"></video></div>
+    <p class="caption reveal">0.26.0 实机截图运镜与原版动态壁纸 · 成片帧率不代表设备性能</p>
+  </section>
+  <section class="feature" id="center">
+    <h2 class="reveal">顶栏再按一次上键</h2>
+    <p class="intro reveal">控制中心里，调音量、亮度，或直接打开投屏与屏保。</p>
+    <div class="media reveal reveal-img"><img src="../showcase/assets/026-console.webp" width="1920" height="1080" loading="lazy" alt="控制中心，网络名称已遮挡"></div>
+    <p class="caption reveal">小米电视实机画面 · 网络名称已遮挡</p>
+  </section>
   <section class="feature" id="wallpaper">
     <h2 class="reveal">动态壁纸</h2>
     <p class="intro reveal" style="--d:0.1s">把你的毛孩子放到电视上。</p>
@@ -301,19 +323,19 @@
   <section class="feature" id="magic">
     <h2 class="reveal">Magic Desktop</h2>
     <p class="intro reveal" style="--d:0.1s">边调，边看效果。</p>
-    <p class="intro reveal" style="--d:0.2s">20 项参数集中调整。左侧是放大的 3D 桌面预览，右侧是窄参数面板；设置子页原位切换，返回恢复原焦点。</p>
+    <p class="intro reveal" style="--d:0.2s">桌面布局、时钟与天气集中调整。左侧是放大的 3D 桌面预览，右侧是窄参数面板；设置子页原位切换，返回恢复原焦点。</p>
     <div class="media reveal reveal-img" style="--d:0.3s">
-      <video data-src="assets/magic-desktop.mp4" poster="assets/magic-desktop-poster.jpg" preload="none" autoplay muted loop playsinline></video>
+      <img src="../showcase/assets/026-editnew.webp" width="1920" height="1080" loading="lazy" alt="Magic Desktop 位置滑块与桌面预览">
     </div>
     <p class="caption reveal" style="--d:0.4s">Magic Desktop · 3D 预览</p>
   </section>
 
   <section class="feature" id="gallery">
     <h2 class="reveal">壁纸画廊</h2>
-    <p class="intro reveal" style="--d:0.1s">四张内置风景壁纸，也支持本地图片。</p>
+    <p class="intro reveal" style="--d:0.1s">在线静态与动态壁纸，也支持本地图片。</p>
     <p class="intro reveal" style="--d:0.2s">在「我的壁纸」里挑一张，或者把自己的照片传上去。</p>
     <div class="media reveal reveal-img" style="--d:0.3s">
-      <img src="assets/gallery.jpg" alt="我的壁纸画廊：多款壁纸缩略图" width="1280" height="720" loading="lazy">
+      <img src="../showcase/assets/026-bird.webp" alt="我的壁纸画廊：多款壁纸缩略图" width="1280" height="720" loading="lazy">
     </div>
     <p class="caption reveal" style="--d:0.4s">我的壁纸画廊</p>
   </section>
@@ -321,9 +343,9 @@
   <section class="feature" id="cards">
     <h2 class="reveal">卡片自定义</h2>
     <p class="intro reveal" style="--d:0.1s">常用的，放在前面。</p>
-    <p class="intro reveal" style="--d:0.2s">收藏、排序、隐藏、改名、自定义封面。长按一张卡片单独设置；卡片行上下位置 0–100%，卡片高度 70–130%。</p>
+    <p class="intro reveal" style="--d:0.2s">长按卡片，放进分组、换张封面，或单独调节卡片尺寸。</p>
     <div class="media reveal reveal-img" style="--d:0.3s">
-      <img src="assets/card-menu.jpg" alt="卡片长按菜单：重命名、更换封面等选项" width="1280" height="720" loading="lazy">
+      <img src="../showcase/assets/026-group.webp" alt="长按卡片，加入或移出分组" width="1280" height="720" loading="lazy">
     </div>
     <p class="caption reveal" style="--d:0.4s">卡片长按菜单</p>
   </section>
@@ -349,10 +371,10 @@
     <p class="intro reveal" style="--d:0.1s">闲下来，留个时间。</p>
     <p class="intro reveal" style="--d:0.2s">闲置时放大并提亮时间、压暗背景。四款时钟，圆体倾斜可调，桌面与屏保共用；双栏设置，常用设置一眼找。</p>
     <div class="media reveal reveal-img" style="--d:0.3s">
-      <img src="assets/clock.jpg" alt="息屏时钟：大号时间显示在企鹅壁纸上" width="1280" height="720" loading="lazy">
+      <img src="../showcase/assets/026-idle.webp" alt="0.26.0 · 时钟屏保 · 时间与天气" width="1280" height="720" loading="lazy">
     </div>
     <p class="caption reveal" style="--d:0.4s">息屏时钟</p>
-    <p class="feature-note reveal" style="--d:0.5s">本页截图为 0.19.0 小米 Android 9 实机画面，卡片为临时示例内容。</p>
+    <p class="feature-note reveal" style="--d:0.5s">本次新图来自小米电视，使用本机现有应用与壁纸。天气已隐藏城市名，控制中心已遮挡网络名。卡片仅展示桌面布局，应用需自行安装。 动态桌面短片、投屏与互联配图保留自 0.19.0，仅作历史演示。</p>
   </section>
 
   <section class="util" id="features">
@@ -363,7 +385,7 @@
       <p><strong>排序：</strong>默认按最近从 Marco TV 打开的顺序排列，置顶应用优先，也支持自定义排序</p>
       <p><strong>系统最近任务：</strong>可选，双击 Home 打开堆叠卡片，回到原页面（需电脑启动任务辅助服务）</p>
       <p><strong>本地备份与恢复：</strong>自动快照、设置和图片导出，恢复前先预览并备份原配置</p>
-      <p><strong>壁纸与屏保：</strong>四张内置风景壁纸，也支持本地图片；闲置时放大并提亮时间、压暗背景</p>
+      <p><strong>壁纸与屏保：</strong>在线静态与动态壁纸，也支持本地图片；闲置时放大并提亮时间、压暗背景</p>
       <p><strong>遥控器操作：</strong>滑块左右微调、长按加速，调整时实时预览；设置逐级返回，Home 可直接回桌面</p>
       <p><strong>诊断：</strong>本地异常记录和诊断报告导出，不上传日志；备份只在本地，不上云</p>
     </div>
@@ -473,6 +495,7 @@
 
   <section class="util" id="highlights">
     <h2>更新亮点</h2>
+    <div class="hl-item"><div class="ver">0.26.0</div><h3>常用应用，按习惯分组</h3><p>长按卡片即可加入或移出分组。新版还加入了控制中心、性能档位与照片轮播屏保，并优化了桌面天气、Home 返回及低配设备的滚动表现。</p></div>
     <div class="hl-item">
       <div class="ver">0.15.0</div>
       <h3>按本机指引启用桌面</h3>
@@ -589,9 +612,10 @@
   // 视频懒加载：快进视口时才设 src 并播放，首屏不花流量
   (function () {
     var vids = document.querySelectorAll('video[data-src]');
+    var tour = document.querySelector('#tour video');
     function load(v) {
-      if (v.src) return;
-      v.src = v.getAttribute('data-src');
+      if (!v.src) v.src = v.getAttribute('data-src');
+      if (tour && !tour.paused) return;
       var p = v.play();
       if (p && p.catch) p.catch(function () {});
     }
@@ -603,10 +627,20 @@
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           load(entry.target);
-          io.unobserve(entry.target);
+        } else {
+          entry.target.pause();
         }
       });
     }, { rootMargin: '200px 0px' });
+    if (tour) {
+      tour.addEventListener('play', function () { vids.forEach(function (v) { v.pause(); }); });
+      tour.addEventListener('pause', function () {
+        vids.forEach(function (v) {
+          var box = v.getBoundingClientRect();
+          if (box.bottom > 0 && box.top < innerHeight) load(v);
+        });
+      });
+    }
     vids.forEach(function (v) { io.observe(v); });
   })();
 </script>
