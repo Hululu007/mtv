@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.30",
-  "versionCode": 130,
+  "versionName": "0.7.31",
+  "versionCode": 131,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.30\n\n适用于 Android 6 及以上，版本代码 130。沿用正式签名，可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **应用内悬浮小窗播放与系统画中画无感续播**：新增应用内可拖拽边缘吸附悬浮小窗播放器（`MobileFloatingMiniPlayer`），支持在播放页一键缩为应用内小窗，以及从系统画中画（PiP）切回本软件时自动转为应用内悬浮小窗而非强制回跳全屏；边看视频边自由浏览首页、搜索找片、提前添加与查看离线缓存进度。\n- **离线下载自动退避重连、完成通知与网盘 `206` 分片续拉修复**：下载遇到网络抖动或流代理瞬断时自动按指数退避重连最多 3 次后才停止失败，新增下载完成应用内横幅与系统状态栏提醒（`MobileDownloadNotifier`，点击直达下载管理）；升级 `DownloadManager` 兼容夸克/UC 本地流代理首包 `HTTP 206 Partial Content`、多段 `Range` 顺序续拉与 `412`/`416` 自动回退 `bytes=0-`（消除「服务器未返回完整视频」误判），按 RFC 9110 仅对强 ETag 发送 `If-Range`，自动从文件名保留 `.mkv`/`.ts` 真实容器后缀，并在 `CspEngine` 引入有界多槽位云盘代理租约环（`MAX_RETAINED_SHARE_LEASES = 6`）防止后台解析新任务吊销正在播放的流。\n- **自定义多搜索分组管理**：在搜索页新增多搜索分组配置能力，支持创建、编辑、重命名与删除多个自定义片源分组（按当前订阅作用域持久化，隐私空间独立隔离），搜索时一键点选分组即可仅并发检索该分组内的指定片源。\n- **直播秒开缓存与后台静默增量刷新**：在 `LiveCatalog`、`LiveController` 与 `MobileLivePage` 新增直播频道列表磁盘快照水合、同源内存复用与后台异步静默刷新机制，大幅缩短每次进入直播页的首屏等待时间。\n- **MPV 色彩准确度、4K 秒级快进与防灰屏/主线程卡顿重构**：自适应 DASH/HLS 多轨道流（如 B 站 4K）在 8-bit SDR 屏幕加载时自动优选原生 ≥1080P SDR 兄弟轨道并恢复 `MediaCodec` 硬解（覆盖目录级杜比预检软解标记，消除 HDR 映射偏暗灰暗感）；严格限定仅全范围（`full`）无 RPU 流触发杜比视界 Profile 5 软解，确保有限范围「臻彩 4KSDR」全程保持硬件解码；彻底移除 `evaluateDolbyVisionDecodePipeline` 高频回调中的同步 JNI 属性读取以消除主线程阻塞与点击呼不出 HUD；开启 `hr-seek=no` 关键帧秒级快进、恢复本地 TS/HLS `+genpts+discardcorrupt` 时间戳连续性，并修复双击快进 `+10s/+20s` 提示驻留不消失。\n- **非网盘源误弹夸克提示修复、首页海报与 HUD 细节精修及精简瘦身**：修复非网盘线路受第三方插件全局状态污染误弹夸克扫码提示的问题；修复全屏 HUD 中央播放/暂停按钮点击弹跳时圆边被父容器裁平；重构浅色/深色模式首页沉浸海报全高度无断层氛围渐变（消除 78% 高度截断横线与深红褐色块）及纯白透明剧名 Logo 深色墨水反色适配；在 `CrashReportStore` 过滤并自动清理 Android 系统 WebView 隔离渲染子进程（`isolated not needed`）退出误报；全面清理移动端未使用的 TV 遗留类与冗余资源并优化热点路径流畅度。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.30/MarcoMovie-0.7.30-android-mobile.apk",
-  "size": 103240349,
-  "sha256": "ec51d3095662144ba04995e77e630bcced7ba6a62a5ddea0ad19122de4e63d06",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.30-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.31\n\n适用于 Android 6 及以上，版本代码 131。沿用正式签名，可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **首页顶栏与底部导航双样式回归与快捷切换**：恢复经典悬浮样式（首页经典品牌字标 + 右侧「多仓 / 换源 / 配置」三键浮栏 + 经典液态玻璃悬浮底栏 / 平板侧边栏），与新版「灵动胶囊」样式自由共存；可在「设置 → 外观与导航」独立切换，或长按底部「设置」按钮从快捷菜单一键切换，全面适配折叠屏、平板顶/侧栏与隐私模式。\n- **MPV HDR10 / B 站画面偏暗与外挂中文字幕渲染修复**：色调映射升级为 `bt.2390` + `target-peak=203`，对 B 站及 HDR10 / HLG / 10-bit / 杜比视界流在首帧前预检启用 `mediacodec-copy` + `vo=gpu-next`（普通 SDR 与直播维持零拷贝 `mediacodec` + `vo=gpu`），并在运行时自动提升不透明硬解 HDR10 轨道同时保留续播定位；自动部署系统 CJK 字体软链至 `libass` 并强制开启字幕可见，彻底消除外挂中文字幕不显示或方块乱码。\n- **本地字幕导入全链路修复**：支持从系统文件选择器导入 `.srt` / `.ass` / `.ssa` / `.vtt` / `.ttml` 及 `.zip` 字幕包（兼容中文文件名 ZIP 与 UTF-8 / UTF-16 / GB18030 / Big5 / Windows-1252 自动识别），后台安全暂存并在选完后自动续播；修复 Media3 文本轨道禁用未重新打开、字幕源 ID 冲突与手机端字幕挂载问题。\n- **电视直播无感切全屏、无缝返回与上次观看频道记忆**：直播预览切入全屏与退出返回直播页直接复用当前播放引擎和画面纹理，彻底消除黑屏重新连接与返回后自动跳回默认首台；按直播源自动记忆上次观看的分组、频道与线路，下次进入自动续播上次观看频道。\n- **应用内悬浮小窗与系统画中画（PiP）体验统一**：优化悬浮小窗视觉去暗幕，点击小窗左上角放大按钮统一返回原播放详情页续播；横屏与竖屏全屏点击画中画及上滑返回桌面均直入系统桌面画中画（默认开启自动画中画），并加固根壳层、搜索页与全屏播放页对系统 PiP 窗口尺寸和 `sourceRectHint` 的边界防护。\n- **夸克 / 百度网盘下载、夸克 App 登录唤起与蓝光原盘 `.iso` (`3002`) 播放修复**：修复夸克/百度网盘解析下载与流式代理兼容问题，补齐 Android 11+ 包可见性声明解决夸克登录点击打开网盘 App 无反应；增强蓝光原盘 `.iso` 识别、UDF 2.50 读取、SSRF 安全防护与租约及时回收。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.31/MarcoMovie-0.7.31-android-mobile.apk",
+  "size": 103293597,
+  "sha256": "66198312d6df6a81e9064c1129f1501b889d9df7e1e79c012ea1283728d18800",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.31-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.30-android-mobile.apk": {
-      "size": 103240349,
-      "sha256": "ec51d3095662144ba04995e77e630bcced7ba6a62a5ddea0ad19122de4e63d06",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.30/MarcoMovie-0.7.30-android-mobile.apk"
+    "MarcoMovie-0.7.31-android-mobile.apk": {
+      "size": 103293597,
+      "sha256": "66198312d6df6a81e9064c1129f1501b889d9df7e1e79c012ea1283728d18800",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.31/MarcoMovie-0.7.31-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.30"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.31"
 }
