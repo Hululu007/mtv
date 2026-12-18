@@ -501,4 +501,79 @@ class MirrorTests(unittest.TestCase):
         self.assertNotIn('href="https://evil.example', rendered)
         self.assertIn('[这里](https://evil.example/a)', rendered)
 
+
+class StagedDraftTests(unittest.TestCase):
+    def test_fetch_sends_token_and_octet_stream_for_asset_api(self):
+        seen = {}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'bytes'
+        def urlopen(request, timeout):
+            seen.update(request.headers)
+            return Response()
+        with patch.dict('os.environ', {'RELEASE_READ_TOKEN': 'fixture-token'}), \
+             patch.object(m.urllib.request, 'urlopen', urlopen):
+            self.assertEqual(m.fetch(
+                f'https://api.github.com/repos/{m.REPO}/releases/assets/42'), b'bytes')
+        self.assertEqual(seen.get('Authorization'), 'Bearer fixture-token')
+        self.assertEqual(seen.get('Accept'), 'application/octet-stream')
+
+    def test_fetch_retries_public_metadata_without_rejected_token(self):
+        import urllib.error
+        calls = []
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'[]'
+        def urlopen(request, timeout):
+            calls.append(request.headers.get('Authorization'))
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(request.full_url, 401, 'bad', None, None)
+            return Response()
+        with patch.dict('os.environ', {'RELEASE_READ_TOKEN': 'expired'}), \
+             patch.object(m.urllib.request, 'urlopen', urlopen):
+            self.assertEqual(m.fetch(
+                f'https://api.github.com/repos/{m.REPO}/releases?per_page=100'), b'[]')
+        self.assertEqual(calls, ['Bearer expired', None])
+
+    def test_draft_asset_downloads_via_asset_api(self):
+        body = b'staged apk'
+        sha = hashlib.sha256(body).hexdigest()
+        name = 'MarcoMovie-0.8.0-android-tv.apk'
+        release = dict(tag_name='android-tv-v0.8.0', draft=True, prerelease=False,
+                       assets=[dict(name=name, state='uploaded', id=11, size=len(body),
+                                    browser_download_url='https://github.com/untagged/x',
+                                    digest='sha256:' + sha),
+                               dict(name=name + '.sha256', state='uploaded', id=12,
+                                    browser_download_url='https://github.com/untagged/y')])
+        urls = []
+        def fetch(url, limit=m.LIMIT):
+            urls.append(url)
+            return (sha + '  ' + name).encode() if url.endswith('/12') else body
+        with tempfile.TemporaryDirectory() as directory, patch.object(m, 'fetch', fetch):
+            got, digest = m.asset(release, name, Path(directory))
+        self.assertEqual((got, digest), (body, sha))
+        self.assertTrue(all('/releases/assets/' in u for u in urls))
+
+    def test_overdue_drafts_warn_after_78h_and_ignore_other_tags(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        releases = [
+            dict(tag_name='ios-v0.9.0', draft=True, prerelease=False,
+                 created_at='2026-12-18T00:00:00Z', body='notes'),
+            dict(tag_name='ios-v0.9.1', draft=True, prerelease=False,
+                 created_at='2026-12-21T00:00:00Z', body='notes'),
+            dict(tag_name='test-draft-read-20261218', draft=True, prerelease=False,
+                 created_at='2026-12-01T00:00:00Z', body='test'),
+            dict(tag_name='macos-v0.8.0', draft=True, prerelease=False,
+                 created_at='2026-12-01T00:00:00Z',
+                 body='<!-- publish-after: 2026-12-25T00:00:00+08:00 -->'),
+            dict(tag_name='windows-v0.8.0', draft=False, prerelease=False,
+                 created_at='2026-12-01T00:00:00Z', body=''),
+        ]
+        warnings = m.overdue_drafts(releases, now=now)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn('ios-v0.9.0', warnings[0])
+
 if __name__ == '__main__': unittest.main()

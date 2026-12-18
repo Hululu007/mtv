@@ -119,5 +119,60 @@ class AndroidUpdates(unittest.TestCase):
             self.assertNotIn(name, result)
 
 
+class StagedAndroidTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.out = Path(self.temp.name)
+    def release(self, edition, version, draft):
+        name = package_name(version, edition)
+        return dict(tag_name=f'android-{edition}-v{version}', draft=draft,
+                    prerelease=False, body='notes',
+                    published_at=None if draft else '2026-12-18',
+                    assets=[dict(name=name, state='uploaded'),
+                            dict(name=name + '.sha256', state='uploaded')])
+    def plan(self, releases, version='0.5.3', edition='mobile'):
+        def asset(release, name, output, limit=None):
+            return release['tag_name'].encode(), 'a' * 64
+        def identity(body, lite=False):
+            version = body.decode().rsplit('-v', 1)[1]
+            return dict(package='x', edition=edition, versionName=version,
+                        versionCode=int(version.replace('.', '')), minSdk=23)
+        with patch.object(m, 'asset', side_effect=asset), \
+             patch.object(m, 'apk_identity', side_effect=identity):
+            return m.plan(self.out, releases)
+    def test_draft_card_leads_feed_waits(self):
+        files, versions, cards = self.plan([
+            self.release('mobile', '0.5.2', False),
+            self.release('mobile', '0.5.3', True)])
+        # Feed still carries the published version; card + version lead.
+        feed = json.loads(files['updates/android-mobile.json'])
+        self.assertEqual(feed['versionName'], '0.5.2')
+        self.assertEqual(versions['android-mobile'], '0.5.3')
+        self.assertIn('android-mobile-v0.5.3', cards['android-mobile']['url'])
+        self.assertNotIn('MarcoMovie-0.5.3-android-mobile.apk', files)
+    def test_lite_draft_feed_moves_with_card(self):
+        files, versions, cards = self.plan([
+            self.release('lite', '0.5.2', False),
+            self.release('lite', '0.5.3', True)], edition='lite')
+        feed = json.loads(files['updates/android-lite.json'])
+        self.assertEqual(feed['versionName'], '0.5.3')
+        self.assertIn('MarcoMovie-0.5.3-android-lite.apk', files)
+    def test_older_or_equal_draft_never_rolls_back(self):
+        files, versions, cards = self.plan([
+            self.release('mobile', '0.5.3', False),
+            self.release('mobile', '0.5.2', True),
+            self.release('mobile', '0.5.3', True)])
+        self.assertEqual(versions['android-mobile'], '0.5.3')
+        feed = json.loads(files['updates/android-mobile.json'])
+        self.assertEqual(feed['versionName'], '0.5.3')
+    def test_incomplete_draft_is_ignored(self):
+        draft = self.release('mobile', '0.5.3', True)
+        draft['assets'] = draft['assets'][:1]
+        files, versions, cards = self.plan([
+            self.release('mobile', '0.5.2', False), draft])
+        self.assertEqual(versions['android-mobile'], '0.5.2')
+
+
 if __name__ == '__main__':
     unittest.main()

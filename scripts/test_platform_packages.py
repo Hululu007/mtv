@@ -218,10 +218,57 @@ class PackageTests(unittest.TestCase):
                 self.assertFalse((self.out/'updates/windows.json').exists())
                 self.assertFalse((self.out/names[0]).exists())
 
-    def test_drafts_unrecognized_and_no_release_leave_page_unchanged(self):
-        self.sync([dict(self.release, draft=True), dict(self.release, tag_name='unrelated'), dict(self.release, tag_name='v0.5.0-preview')])
+    def test_unrecognized_tags_leave_page_unchanged(self):
+        self.sync([dict(self.release, tag_name='unrelated'),
+                   dict(self.release, tag_name='test-draft-read-20261218', draft=True),
+                   dict(self.release, tag_name='v0.5.0-preview')])
         self.assertEqual((self.out / 'index.html').read_text(encoding='utf-8'), self.page)
         self.assertFalse((self.out / 'updates/ios.json').exists())
+
+    def test_staged_draft_updates_card_and_history_but_not_feed(self):
+        draft = dict(self.release, draft=True, published_at=None,
+                     created_at='2026-12-18T00:00:00Z')
+        self.assertEqual(self.sync([draft]), {'ios': '0.5.1'})
+        page = (self.out / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('MarcoMovie-0.5.1-ios-unsigned.ipa.sha256', page)
+        self.assertIn('0.5.1', page)
+        # In-app feed waits for publication; history already records it.
+        self.assertFalse((self.out / 'updates/ios.json').exists())
+        history = json.loads((self.out / 'updates/history.json').read_text(encoding='utf-8'))
+        self.assertEqual(history['releases'][0]['tag'], 'ios-v0.5.1')
+        self.assertTrue(history['releases'][0]['draft'])
+        # Publishing the same release then writes the feed.
+        self.sync([self.release])
+        feed = json.loads((self.out / 'updates/ios.json').read_text(encoding='utf-8'))
+        self.assertEqual(feed['versionName'], '0.5.1')
+        history = json.loads((self.out / 'updates/history.json').read_text(encoding='utf-8'))
+        self.assertFalse(history['releases'][0]['draft'])
+
+    def test_staged_appletv_feed_moves_because_package_is_hosted(self):
+        name = 'MarcoMovie-0.2.0-tvos-appletv-unsigned.ipa'
+        release = dict(tag_name='appletv-v0.2.0', published_at=None,
+                       created_at='2026-12-18T00:00:00Z', draft=True,
+                       prerelease=False, body='Apple TV staged',
+                       assets=self.assets(name))
+        body = b'appletv fixture'
+        digest = hashlib.sha256(body).hexdigest()
+        with patch.object(m, 'platform_asset',
+                          return_value=(name, len(body), digest, body)):
+            self.assertEqual(m.sync(self.out, [release]), {'appletv': '0.2.0'})
+        feed = json.loads((self.out / 'updates/appletv.json').read_text(encoding='utf-8'))
+        self.assertEqual(feed['versionName'], '0.2.0')
+        self.assertEqual((self.out / name).read_bytes(), body)
+
+    def test_older_draft_publishing_late_does_not_roll_back(self):
+        self.sync()  # published ios 0.5.1 feed + card
+        older_draft = dict(self.release, tag_name='ios-v0.5.0', draft=True,
+                           published_at=None, created_at='2026-12-17T00:00:00Z',
+                           assets=self.assets('MarcoMovie-0.5.0-ios-unsigned.ipa'))
+        self.sync([self.release, older_draft])
+        feed = json.loads((self.out / 'updates/ios.json').read_text(encoding='utf-8'))
+        self.assertEqual(feed['versionName'], '0.5.1')
+        page = (self.out / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('MarcoMovie-0.5.1-ios-unsigned.ipa.sha256', page)
 
     def test_preview_notes_are_labelled_without_publishing_preview_packages(self):
         self.sync([dict(self.release, prerelease=True)])

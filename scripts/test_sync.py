@@ -14,7 +14,7 @@ class SyncChecks(unittest.TestCase):
         data=b'APK fixture';sha=hashlib.sha256(data).hexdigest();name='MarcoTV-1.2.3.apk'
         url=f'https://github.com/{sync.SOURCE_REPO}/releases/download/v1.2.3/{name}'
         feed=dict(schema=1,versionCode=100,versionName='1.2.3',minSdk=23,size=len(data),sha256=sha,url=url,prerelease=False)
-        release=dict(draft=False,prerelease=False,assets=[dict(name=name,browser_download_url=url,size=len(data),digest='sha256:'+sha),dict(name=name+'.sha256',browser_download_url=url+'.sha256')])
+        release=dict(draft=False,prerelease=False,assets=[dict(name=name,id=201,browser_download_url=url,size=len(data),digest='sha256:'+sha),dict(name=name+'.sha256',id=202,browser_download_url=url+'.sha256')])
         altered=copy.deepcopy(feed)
         if change:change(altered,release)
         def fetch(address,binary=False):
@@ -22,7 +22,8 @@ class SyncChecks(unittest.TestCase):
             if address.endswith('/preview.json'):return json.dumps(altered)
             if '/releases/tags/' in address:return json.dumps(release)
             if address==url:return data
-            if address==url+'.sha256':return sha+'  '+name
+            if address==url+'.sha256' or address.endswith('/releases/assets/202'):return sha+'  '+name
+            if address.endswith('/releases/assets/201'):return data
             raise AssertionError(address)
         with tempfile.TemporaryDirectory() as directory,patch.object(sync,'ROOT',Path(directory)),patch.object(sync,'fetch',fetch):
             existing=Path(directory)/'updates/stable.json';existing.parent.mkdir();existing.write_text('previous')
@@ -36,8 +37,85 @@ class SyncChecks(unittest.TestCase):
     def test_valid_channels(self):self.exercise()
     def test_bad_digest_keeps_old_index(self):self.exercise(lambda f,r:f.update(sha256='0'*64),True)
     def test_wrong_url_keeps_old_index(self):self.exercise(lambda f,r:f.update(url='https://example.org/test.apk'),True)
-    def test_draft_keeps_old_index(self):self.exercise(lambda f,r:r.update(draft=True),True)
+    def test_staged_draft_channel_syncs_via_asset_api(self):self.exercise(lambda f,r:r.update(draft=True))
+    def test_draft_with_bad_digest_keeps_old_index(self):self.exercise(lambda f,r:(r.update(draft=True),f.update(sha256='0'*64)),True)
     def test_traversal_keeps_old_index(self):self.exercise(lambda f,r:f.update(versionName='../evil'),True)
+
+
+class StagedReleaseChecks(unittest.TestCase):
+    def release(self, version, draft):
+        name = f'MarcoTV-{version}.apk'
+        return dict(tag_name='v' + version, draft=draft, prerelease=False,
+                    published_at=None if draft else '2026-12-18T00:00:00Z',
+                    created_at='2026-12-18T00:00:00Z',
+                    assets=[dict(name=name, state='uploaded', id=1),
+                            dict(name=name + '.sha256', state='uploaded', id=2)])
+    def test_choose_release_draft_leads_only_when_newer(self):
+        chosen = sync.choose_release([self.release('0.26.0', False),
+                                      self.release('0.27.0', True)])
+        self.assertEqual(chosen['tag_name'], 'v0.27.0')
+        chosen = sync.choose_release([self.release('0.27.0', False),
+                                      self.release('0.26.0', True),
+                                      self.release('0.27.0', True)])
+        self.assertFalse(chosen['draft'])
+    def test_choose_release_ignores_test_and_preview_tags(self):
+        chosen = sync.choose_release([
+            self.release('0.26.0', False),
+            dict(self.release('0.99.0', True), tag_name='test-draft-read-20261218'),
+            dict(self.release('0.99.0', True), tag_name='v0.99.0-rc.1',
+                 prerelease=True)])
+        self.assertEqual(chosen['tag_name'], 'v0.26.0')
+    def test_main_staged_draft_hosts_apk_and_updates_page(self):
+        official = b'staged tv apk'
+        osha = hashlib.sha256(official).hexdigest()
+        name = 'MarcoTV-0.27.0.apk'
+        ourl = f'https://github.com/{sync.SOURCE_REPO}/releases/download/v0.27.0/{name}'
+        feed = dict(schema=1, versionCode=50, versionName='0.27.0', minSdk=23,
+                    size=len(official), sha256=osha, url=ourl, prerelease=False)
+        draft = dict(tag_name='v0.27.0', draft=True, prerelease=False,
+                     published_at=None, created_at='2026-12-18T00:00:00Z',
+                     assets=[dict(name=name, state='uploaded', id=301,
+                                  browser_download_url=ourl,
+                                  size=len(official), digest='sha256:' + osha),
+                             dict(name=name + '.sha256', state='uploaded', id=302,
+                                  browser_download_url=ourl + '.sha256')])
+        published = dict(tag_name='v0.26.0', draft=False, prerelease=False,
+                         published_at='2026-12-01T00:00:00Z',
+                         created_at='2026-12-01T00:00:00Z',
+                         assets=[dict(name='MarcoTV-0.26.0.apk', state='uploaded', id=1),
+                                 dict(name='MarcoTV-0.26.0.apk.sha256', state='uploaded', id=2)])
+        def fetch(address, binary=False):
+            if address.endswith('/releases?per_page=100'):
+                return json.dumps([draft, published])
+            if address.endswith('/releases/assets/301'):
+                return official
+            if address.endswith('/releases/assets/302'):
+                return osha + '  ' + name
+            if address.endswith('/stable.json') or address.endswith('/preview.json'):
+                return json.dumps(feed)
+            if '/releases/tags/' in address:
+                return json.dumps(draft)
+            raise AssertionError(address)
+        root = Path(sync.__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(sync, 'ROOT', Path(directory)), \
+             patch.object(sync, 'INDEX', Path(directory) / 'tv' / 'index.html'), \
+             patch.object(sync, 'HUB', Path(directory) / 'index.html'), \
+             patch.object(sync, 'fetch', fetch), \
+             patch.dict('os.environ', {'RELEASE_READ_TOKEN': 'fixture'}):
+            (Path(directory) / 'tv').mkdir()
+            (Path(directory) / 'tv' / 'index.html').write_text(
+                (root / 'tv' / 'index.html').read_text(encoding='utf-8'), encoding='utf-8')
+            (Path(directory) / 'index.html').write_text(
+                (root / 'index.html').read_text(encoding='utf-8'), encoding='utf-8')
+            self.assertEqual(sync.main(), 0)
+            self.assertEqual((Path(directory) / name).read_bytes(), official)
+            html = (Path(directory) / 'tv' / 'index.html').read_text(encoding='utf-8')
+            self.assertIn('<!--sync:version-->0.27.0<!--/sync:version-->', html)
+            self.assertIn(osha, html)
+            channel = json.loads((Path(directory) / 'updates/stable.json').read_text())
+            self.assertEqual(channel['url'], 'https://marcotv.wlj9919.top/' + name)
+
 
 class ChannelPageChecks(unittest.TestCase):
     def page(self, version):

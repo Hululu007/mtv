@@ -312,6 +312,10 @@ def download_with_fallback(key, source, local):
     try:
         return download(url, local, size, digest)
     except (BaiduError, OSError) as exc:
+        if url.startswith("https://api.github.com/"):
+            # Staged draft asset: the public release URL does not
+            # exist yet, so there is nothing to fall back to.
+            raise
         alt = github_release_url(key, name, version)
         if alt == url:
             raise

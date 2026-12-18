@@ -14,8 +14,10 @@ is owned by sync_platform_packages.py, and the rest of the hub is static.
 """
 import hashlib
 import json
+import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -41,10 +43,47 @@ SCREENSHOTS = {
 
 
 def fetch(url, binary=False):
-    req = urllib.request.Request(url, headers={"User-Agent": "mtv-sync"})
+    headers = {"User-Agent": "mtv-sync"}
+    token = os.environ.get("RELEASE_READ_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if url.startswith("https://api.github.com/") and token:
+        headers["Authorization"] = "Bearer " + token
+    if "/releases/assets/" in url:
+        headers["Accept"] = "application/octet-stream"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as resp:
         data = resp.read()
     return data if binary else data.decode("utf-8")
+
+
+def asset_api_url(asset):
+    return (f"https://api.github.com/repos/{SOURCE_REPO}"
+            f"/releases/assets/{asset['id']}")
+
+
+def choose_release(releases):
+    """Highest complete stable release; a staged draft (72-hour
+    official-site-first window) leads only while strictly newer than
+    the published one, so a late-publishing old draft never rolls
+    the page back. Preview/rc and non-version tags never stage."""
+    published, drafts = [], []
+    for release in releases:
+        match = re.fullmatch(r"v(\d+\.\d+\.\d+)", release.get("tag_name", ""))
+        if not match or release.get("prerelease"):
+            continue
+        if not release.get("draft") and not release.get("published_at"):
+            continue
+        version = match[1]
+        names = {a.get("name") for a in release.get("assets", [])
+                 if a.get("state", "uploaded") == "uploaded"}
+        if f"MarcoTV-{version}.apk" not in names \
+                or f"MarcoTV-{version}.apk.sha256" not in names:
+            continue
+        key = tuple(int(part) for part in version.split("."))
+        (drafts if release.get("draft") else published).append((key, release))
+    newest = max((key for key, _ in published), default=None)
+    staged = [item for item in drafts if newest is None or item[0] > newest]
+    candidates = published + staged
+    return max(candidates, key=lambda item: item[0])[1] if candidates else None
 
 
 def _replace_anchor(html, name, value):
@@ -79,18 +118,33 @@ def choose_apk(assets, version):
 
 
 def main():
-    release = json.loads(fetch(API))
+    release = None
+    if os.environ.get("RELEASE_READ_TOKEN"):
+        try:
+            releases = json.loads(fetch(
+                f"https://api.github.com/repos/{SOURCE_REPO}/releases?per_page=100"))
+            from sync_movie_mirror import warn_overdue_drafts
+            warn_overdue_drafts(releases, re.compile(r"v\d+\.\d+\.\d+"))
+            release = choose_release(releases)
+        except (OSError, ValueError) as exc:
+            print(f"::warning::staged draft lookup failed ({exc}); "
+                  "falling back to the latest published release")
+    if release is None:
+        release = json.loads(fetch(API))
+    staged = bool(release.get("draft"))
     tag = release["tag_name"]
     version = tag[1:] if tag.startswith("v") else tag
-    published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=8))).date()
+    published = datetime.fromisoformat((release.get("published_at") or release["created_at"]).replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=8))).date()
     assets = {a["name"]: a for a in release.get("assets", [])}
     try:
         apk_name = choose_apk(assets, version)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    apk_url = assets[apk_name]["browser_download_url"]
-    print(f"latest stable release: {tag} ({published}), apk: {apk_name}")
+    apk_url = (asset_api_url(assets[apk_name]) if staged
+               else assets[apk_name]["browser_download_url"])
+    print(f"latest stable release: {tag} ({published}), apk: {apk_name}"
+          + (" (staged draft, official site first)" if staged else ""))
 
     html = INDEX.read_text(encoding="utf-8")
     m = re.search(r"MarcoTV-[0-9]+\.[0-9]+\.[0-9]+\.apk", html)
@@ -101,6 +155,18 @@ def main():
 
     apk_data = fetch(apk_url, binary=True)
     sha = hashlib.sha256(apk_data).hexdigest()
+    asset = assets[apk_name]
+    if asset.get("size") not in (None, len(apk_data)) \
+            or asset.get("digest") not in (None, "sha256:" + sha):
+        print("APK size/digest does not match release metadata", file=sys.stderr)
+        return 1
+    checksum_asset = assets.get(apk_name + ".sha256")
+    if checksum_asset is not None:
+        checksum_url = (asset_api_url(checksum_asset) if staged
+                        else checksum_asset["browser_download_url"])
+        if fetch(checksum_url).split()[0] != sha:
+            print("APK checksum does not match the official .sha256", file=sys.stderr)
+            return 1
     size_mb = len(apk_data) / 1024 / 1024
 
     # Download screenshots (best effort: keep old ones if a download fails).
@@ -210,16 +276,21 @@ def sync_update_channels():
         official=f"https://github.com/{SOURCE_REPO}/releases/download/v{version}/{name}"
         if feed["url"]!=official:raise ValueError("Unexpected upstream APK URL")
         release=json.loads(fetch(f"https://api.github.com/repos/{SOURCE_REPO}/releases/tags/v{version}"))
-        if release["draft"] or release["prerelease"]!=feed["prerelease"]:raise ValueError("Release not ready")
+        # A staged draft validates exactly like a published release;
+        # only the download route differs (asset API + token), and
+        # the mirrored feed URL works during the whole window.
+        if release["prerelease"]!=feed["prerelease"]:raise ValueError("Release not ready")
+        draft=bool(release["draft"])
         assets={a["name"]:a for a in release["assets"]}
         asset=assets[name]
-        if asset["browser_download_url"]!=official or asset["size"]!=feed["size"]:raise ValueError("Release mismatch")
+        if (not draft and asset["browser_download_url"]!=official) or asset["size"]!=feed["size"]:raise ValueError("Release mismatch")
         local=ROOT/name
         data=local.read_bytes() if local.exists() else b""
-        if len(data)!=feed["size"] or hashlib.sha256(data).hexdigest()!=feed["sha256"]:data=fetch(official,binary=True)
+        if len(data)!=feed["size"] or hashlib.sha256(data).hexdigest()!=feed["sha256"]:data=fetch(asset_api_url(asset) if draft else official,binary=True)
         if len(data)!=feed["size"] or hashlib.sha256(data).hexdigest()!=feed["sha256"]:raise ValueError("APK digest mismatch")
         if asset.get("digest") and asset["digest"]!="sha256:"+feed["sha256"]:raise ValueError("GitHub digest mismatch")
-        checksum=fetch(assets[name+".sha256"]["browser_download_url"]).split()[0]
+        checksum_asset=assets[name+".sha256"]
+        checksum=fetch(asset_api_url(checksum_asset) if draft else checksum_asset["browser_download_url"]).split()[0]
         if checksum!=feed["sha256"]:raise ValueError("Published checksum mismatch")
         staged[name]=data
         staged[name+".sha256"]=(feed["sha256"]+"  "+name+"\n").encode()

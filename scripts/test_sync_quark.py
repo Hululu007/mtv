@@ -338,5 +338,57 @@ class ReleaseNoteTests(unittest.TestCase):
         self.assertEqual(entry["version"], "0.7.32")
 
 
+
+class StagedDraftSourceTests(unittest.TestCase):
+    def draft(self, version="0.8.17", tag=None):
+        name = f"MarcoMovie-{version}-ios-iphone-ipad-unsigned.ipa"
+        return dict(tag_name=tag or f"ios-v{version}", draft=True,
+                    prerelease=False, created_at="2026-12-18T00:00:00Z",
+                    body="notes", assets=[
+                        dict(name=name, state="uploaded", id=101, size=1234,
+                             digest="sha256:" + "b" * 64),
+                        dict(name=name + ".sha256", state="uploaded", id=102)])
+    def current(self, version="0.8.16"):
+        name = f"MarcoMovie-{version}-ios-iphone-ipad-unsigned.ipa"
+        return {"ios": (name, "https://example.invalid/" + name, 1000,
+                        "a" * 64, version)}
+    def test_newer_draft_leads_with_asset_api_url(self):
+        staged = m.draft_movie_sources([self.draft()], self.current())
+        name, url, size, sha256, version = staged["ios"]
+        self.assertEqual(version, "0.8.17")
+        self.assertTrue(url.endswith("/releases/assets/101"))
+        self.assertEqual((size, sha256), (1234, "b" * 64))
+    def test_older_equal_and_nonplatform_drafts_ignored(self):
+        releases = [self.draft("0.8.16"), self.draft("0.8.15"),
+                    self.draft("0.9.0", tag="test-draft-read-20261218")]
+        self.assertEqual(m.draft_movie_sources(releases, self.current()), {})
+    def test_validate_accepts_staged_draft_via_asset_api(self):
+        import json as _json
+        name = "MarcoMovie-0.8.17-ios-iphone-ipad-unsigned.ipa"
+        source = (name,
+                  "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+                  "/releases/assets/101", 1234, "b" * 64, "0.8.17")
+        def published(url, limit):
+            if url.endswith("/releases/tags/ios-v0.8.17"):
+                return _json.dumps(dict(
+                    tag_name="ios-v0.8.17", draft=True, prerelease=False,
+                    assets=[dict(name=name, state="uploaded", id=101,
+                                 size=1234, digest="sha256:" + "b" * 64),
+                            dict(name=name + ".sha256", state="uploaded",
+                                 id=102)])).encode()
+            if url.endswith("/releases/assets/102"):
+                return ("b" * 64 + "  " + name).encode()
+            raise AssertionError(url)
+        with patch.object(m, "published_bytes", side_effect=published):
+            m.validate_published_source("ios", source)
+            # A public URL for a still-draft release must be rejected.
+            public = (name,
+                      "https://github.com/Pilipala9919/MarcoMovie/releases"
+                      "/download/ios-v0.8.17/" + name,
+                      1234, "b" * 64, "0.8.17")
+            with self.assertRaises(Exception):
+                m.validate_published_source("ios", public)
+
+
 if __name__ == "__main__":
     unittest.main()

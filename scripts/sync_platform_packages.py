@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from sync_movie_mirror import BASE, REPO, fetch, fetch_stars, platform_asset
+from sync_movie_mirror import BASE, REPO, fetch, fetch_stars, platform_asset, warn_overdue_drafts
 from platform_package_names import ALIASES as CLEAR_NAMES
 
 SUFFIXES = {
@@ -44,12 +44,24 @@ NOTE_SUFFIXES.update({new: NOTE_SUFFIXES[old] for old, new in CLEAR_NAMES.items(
 
 
 def note_record(release):
-    """Keep the published text verbatim; filenames/tags establish platform scope."""
+    """Keep the published text verbatim; filenames/tags establish platform scope.
+
+    A staged draft (72-hour official-site-first window) also records
+    its notes, dated by creation; publishing later overwrites the
+    same tag with the real published_at. Only platform-tagged stable
+    drafts count -- test/unified/preview drafts stay invisible.
+    """
     tag = release.get('tag_name', '')
     match = re.fullmatch(r'(?:(ios|windows|macos|appletv|harmonyos|android-tv|android-mobile|android-lite)-)?v(\d+\.\d+\.\d+)(-preview)?', tag)
-    if not match or release.get('draft') or not release.get('published_at'):
+    if not match:
         return None
-    platform, version, _ = match.groups()
+    platform, version, preview = match.groups()
+    draft = bool(release.get('draft'))
+    if draft and (not platform or preview or release.get('prerelease')):
+        return None
+    published_at = release.get('published_at') or (release.get('created_at') if draft else None)
+    if not published_at:
+        return None
     names = {asset.get('name') for asset in release.get('assets', [])}
     platforms = [platform] if platform else list(dict.fromkeys(
         p for suffix, p in NOTE_SUFFIXES.items()
@@ -59,8 +71,11 @@ def note_record(release):
     notes = release.get('body') or ''
     if not isinstance(notes, str) or len(notes.encode('utf-8')) > 128 * 1024:
         raise ValueError('Invalid release notes: ' + tag)
+    if draft and not notes.strip():
+        return None
     return dict(tag=tag, version=version, platforms=platforms,
-                published_at=release['published_at'], prerelease=bool(release.get('prerelease')),
+                published_at=published_at, prerelease=bool(release.get('prerelease')),
+                draft=draft,
                 target_commitish=release.get('target_commitish', ''), notes=notes,
                 release_url=f'https://github.com/{REPO}/releases/tag/{tag}')
 
@@ -74,6 +89,20 @@ def release_history(output, releases):
         item = note_record(release)
         if item is not None:
             by_tag[item['tag']] = item
+    # A staged draft only leads while it is newer than everything
+    # published for its platform; once a newer (or the same) version
+    # is public, the draft record must not resurface as current.
+    published_max = {}
+    for item in by_tag.values():
+        if not item.get('draft'):
+            for platform in item['platforms']:
+                key = version_key(item['version'])
+                if key > published_max.get(platform, ()):
+                    published_max[platform] = key
+    by_tag = {tag: item for tag, item in by_tag.items()
+              if not item.get('draft') or any(
+                  version_key(item['version']) > published_max.get(p, ())
+                  for p in item['platforms'])}
     records = sorted(by_tag.values(), key=lambda item: (item['published_at'], item['tag']), reverse=True)
     files = {}
     for item in records:
@@ -347,21 +376,32 @@ def version_key(version):
 
 
 def choose_platform(releases, platform):
-    candidates = []
+    """Highest complete stable release; a staged draft leads only
+    while strictly newer than the published one (72h site-first
+    window), so a late-publishing old draft never rolls back."""
+    published, drafts = [], []
     for release in releases:
         match = re.fullmatch(re.escape(platform) + r'-v(\d+\.\d+\.\d+)', release.get('tag_name', ''))
-        if match and not release.get('draft') and not release.get('prerelease') and release.get('published_at'):
-            version = match[1]
-            names = {a.get('name') for a in release.get('assets', []) if a.get('state') == 'uploaded'}
-            complete = True
-            for suffix in SUFFIXES.get(platform, ()):
-                preferred = CLEAR_NAMES.get(suffix, suffix)
-                cands = (f'MarcoMovie-{version}-{preferred}', f'MarcoMovie-{version}-{suffix}')
-                if not any(n in names and (n + '.sha256') in names for n in cands):
-                    complete = False
-                    break
-            if complete:
-                candidates.append((version_key(version), release))
+        if not match or release.get('prerelease'):
+            continue
+        if not release.get('draft') and not release.get('published_at'):
+            continue
+        version = match[1]
+        names = {a.get('name') for a in release.get('assets', []) if a.get('state') == 'uploaded'}
+        complete = True
+        for suffix in SUFFIXES.get(platform, ()):
+            preferred = CLEAR_NAMES.get(suffix, suffix)
+            cands = (f'MarcoMovie-{version}-{preferred}', f'MarcoMovie-{version}-{suffix}')
+            if not any(n in names and (n + '.sha256') in names for n in cands):
+                complete = False
+                break
+        if complete:
+            (drafts if release.get('draft') else published).append(
+                (version_key(version), release))
+    newest_published = max((key for key, _ in published), default=None)
+    staged = [item for item in drafts
+              if newest_published is None or item[0] > newest_published]
+    candidates = published + staged
     return max(candidates, key=lambda item: item[0])[1] if candidates else None
 
 
@@ -489,14 +529,20 @@ def sync(output, releases=None):
         # to patch there; only the cards are versioned.
         page = patch_card(page, platform + '.apk', package,
                           quark_url=(quark_manifest.get(platform) or {}).get('share_url'))
+    warn_overdue_drafts(releases)
     for platform, suffixes in SUFFIXES.items():
         release = choose_platform(releases, platform)
         if release is None:
             continue
+        staged = bool(release.get('draft'))
         if not isinstance(release.get('body'), str) or not release['body'].strip():
+            if staged:
+                print(f'::warning::staged draft {release["tag_name"]} has no '
+                      'release notes yet; card left on the published version')
+                continue
             raise ValueError('Published platform release is missing update notes: ' + platform)
         version = release['tag_name'].split('-v', 1)[1]
-        packages = {}
+        packages, bodies, cards_to_patch = {}, {}, []
         names = {asset.get('name') for asset in release.get('assets', [])}
         for suffix in suffixes:
             preferred = CLEAR_NAMES.get(suffix, suffix)
@@ -507,13 +553,11 @@ def sync(output, releases=None):
             package = dict(size=size, sha256=digest, url=href if href.startswith('https://') else BASE + name)
             packages[name] = package
             if body is not None:
-                files[name] = body
-                files[name + '.sha256'] = (digest + '  ' + name + '\n').encode('ascii')
+                bodies[name] = (body, digest)
             q_key = ('windows-setup' if suffix == 'windows-setup.exe'
                      else 'windows-zip' if suffix == 'windows-x64.zip'
                      else platform)
-            page = patch_card(page, suffix, package,
-                              quark_url=(quark_manifest.get(q_key) or {}).get('share_url'))
+            cards_to_patch.append((suffix, package, q_key))
         optional_fields = {}
         for opt_suffix in OPTIONAL_SUFFIXES.get(platform, ()):
             opt_name = f'MarcoMovie-{version}-{opt_suffix}'
@@ -522,14 +566,12 @@ def sync(output, releases=None):
                 opt_package = dict(size=size, sha256=digest, url=href if href.startswith('https://') else BASE + opt_name)
                 packages[opt_name] = opt_package
                 if body is not None:
-                    files[opt_name] = body
-                    files[opt_name + '.sha256'] = (digest + '  ' + opt_name + '\n').encode('ascii')
+                    bodies[opt_name] = (body, digest)
                 if opt_suffix == 'ios14-unsigned.ipa':
                     optional_fields['ios14'] = opt_package
                 if re.search(r'MarcoMovie-\d+\.\d+\.\d+-' + re.escape(opt_suffix), page):
                     opt_q_key = 'ios14' if opt_suffix == 'ios14-unsigned.ipa' else platform
-                    page = patch_card(page, opt_suffix, opt_package,
-                                      quark_url=(quark_manifest.get(opt_q_key) or {}).get('share_url'))
+                    cards_to_patch.append((opt_suffix, opt_package, opt_q_key))
         feed = dict(schema=1, platform=platform, versionName=version, prerelease=False,
                     notes=release.get('body') or '', packages=packages,
                     release_url=f'https://github.com/{REPO}/releases/tag/{release["tag_name"]}',
@@ -543,6 +585,10 @@ def sync(output, releases=None):
                          if name.endswith(('-windows-x64-setup.exe', '-windows-setup.exe')))
             if legacy_name not in packages:
                 if legacy_name not in names:
+                    if staged:
+                        print(f'::warning::staged draft {release["tag_name"]} is '
+                              'missing the Windows updater alias; not staged yet')
+                        continue
                     raise ValueError('Missing Windows updater compatibility alias')
                 href, size, digest, body = platform_asset(release, legacy_name, output)
                 if size != setup['size'] or digest != setup['sha256']:
@@ -550,14 +596,24 @@ def sync(output, releases=None):
                 packages[legacy_name] = dict(size=size, sha256=digest,
                                             url=href if href.startswith('https://') else BASE + legacy_name)
                 if body is not None:
-                    files[legacy_name] = body
-                    files[legacy_name + '.sha256'] = (digest + '  ' + legacy_name + '\n').encode('ascii')
+                    bodies[legacy_name] = (body, digest)
             feed['windows'] = packages[legacy_name]
+        # 72-hour staged publishing: the card (and hub version) move
+        # with the draft, but the in-app feed waits for publication
+        # unless the package is hosted on the mirror (Apple TV), where
+        # the feed URL already works during the window. Staged bodies
+        # of feed-delayed platforms are not copied into the repo, so
+        # no guessable mirror URL leaks the package early.
+        feed_now = not staged or (platform == 'appletv'
+                                  and len(bodies) == len(packages))
         path = f'updates/{platform}.json'
         previous_path = output / path
+        feed_unchanged = False
         if previous_path.exists():
             previous = json.loads(previous_path.read_text(encoding='utf-8'))
             if version_key(previous['versionName']) > version_key(version):
+                if staged:
+                    continue
                 raise ValueError('Refusing platform rollback: ' + platform)
             if previous['versionName'] == version:
                 # A published package is its bytes: identical size+sha256
@@ -568,12 +624,24 @@ def sync(output, releases=None):
                        (previous['packages'][k].get('size'), previous['packages'][k].get('sha256'))
                        != (v.get('size'), v.get('sha256'))
                        for k, v in packages.items()):
+                    if staged:
+                        continue
                     raise ValueError('Refusing to replace a published package: ' + platform)
-                if previous['packages'] == packages and all(previous.get(k) == v for k, v in optional_fields.items()):
-                    versions[platform] = version
-                    continue
-        files[path] = (json.dumps(feed, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+                feed_unchanged = (previous['packages'] == packages
+                                  and all(previous.get(k) == v for k, v in optional_fields.items()))
+        for suffix, package, q_key in cards_to_patch:
+            page = patch_card(page, suffix, package,
+                              quark_url=(quark_manifest.get(q_key) or {}).get('share_url'))
         versions[platform] = version
+        if not feed_now:
+            print(f'{platform} {version} staged: card updated, '
+                  'in-app feed waits for publication')
+            continue
+        for name, (body, digest) in bodies.items():
+            files[name] = body
+            files[name + '.sha256'] = (digest + '  ' + name + '\n').encode('ascii')
+        if not feed_unchanged:
+            files[path] = (json.dumps(feed, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     history, note_files = release_history(output, releases)
     files.update(note_files)
     page = patch_notes(page, history)

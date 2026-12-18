@@ -12,6 +12,7 @@ feeds (movie/updates/<platform>.json) may override a card with that platform's
 latest version.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import hashlib
 import html
 import io
@@ -485,15 +486,112 @@ def platform_feed_override(output, key):
     return None
 
 
+def release_token():
+    """Token that can see draft releases (72-hour staged publishing).
+
+    RELEASE_READ_TOKEN is a fine-grained PAT limited to the MarcoMovie
+    and MarcoTV repositories; draft releases are only visible to a
+    token with Contents write access on the source repo. Without it
+    the sync falls back to the workflow GITHUB_TOKEN and sees only
+    published releases, exactly as before staged publishing.
+    """
+    return os.environ.get('RELEASE_READ_TOKEN') or os.environ.get('GITHUB_TOKEN')
+
+
 def fetch(url, limit=LIMIT):
     headers = {'User-Agent': 'MarcoMovie-Mirror', 'Accept-Encoding': 'identity'}
-    if url.startswith('https://api.github.com/') and os.environ.get('GITHUB_TOKEN'):
-        headers['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
-        data = response.read(limit + 1)
+    token = release_token()
+    if url.startswith('https://api.github.com/') and token:
+        headers['Authorization'] = 'Bearer ' + token
+    if '/releases/assets/' in url:
+        # Draft assets have no anonymous download URL; the asset API
+        # serves the bytes only with this Accept header + the token.
+        headers['Accept'] = 'application/octet-stream'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+            data = response.read(limit + 1)
+    except urllib.error.HTTPError as exc:
+        # A rejected staging token must not take the whole sync down:
+        # retry public metadata once without it (drafts then stay
+        # invisible and the published-only behaviour resumes). Asset
+        # downloads keep failing loudly -- there is no public fallback.
+        if ('Authorization' not in headers or exc.code not in (401, 403)
+                or '/releases/assets/' in url):
+            raise
+        print(f'::warning::release token rejected (HTTP {exc.code}); '
+              'retrying without it, draft releases will be invisible')
+        headers.pop('Authorization')
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+            data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError('Download exceeds limit')
     return data
+
+
+def asset_api_url(info, repo=REPO):
+    """Authenticated download URL for one release asset (draft-safe)."""
+    asset_id = info.get('id')
+    if type(asset_id) is not int or asset_id <= 0:
+        raise ValueError('Release asset has no usable id: ' + str(info.get('name')))
+    return f'https://api.github.com/repos/{repo}/releases/assets/{asset_id}'
+
+
+# Platform tags that take part in 72-hour staged publishing. Any other
+# draft (test drafts, unified tags, previews) is ignored by every sync.
+STAGED_TAG_RE = re.compile(
+    r'(?:android-tv|android-mobile|android-lite|ios|windows|macos|appletv|harmonyos)'
+    r'-v\d+\.\d+\.\d+')
+PUBLISH_AFTER_RE = re.compile(r'<!--\s*publish-after:\s*([^>]+?)\s*-->')
+
+
+def _parse_time(text):
+    try:
+        parsed = datetime.fromisoformat(str(text).strip().replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def publish_deadline(release):
+    """When a staged draft is due to go public (marker or created+72h)."""
+    match = PUBLISH_AFTER_RE.search(release.get('body') or '')
+    if match:
+        deadline = _parse_time(match[1])
+        if deadline:
+            return deadline
+    created = _parse_time(release.get('created_at') or '')
+    return created + timedelta(hours=72) if created else None
+
+
+def overdue_drafts(releases, tag_re=STAGED_TAG_RE, now=None):
+    """Staged drafts still unpublished 6h past their 72h deadline.
+
+    Returns human-readable warnings. Callers print them as GitHub
+    Actions ::warning:: annotations but keep syncing: failing the
+    sync step would block the publish step and freeze every other
+    platform's update, which is worse than a late draft.
+    """
+    now = now or datetime.now(timezone.utc)
+    warnings = []
+    for release in releases:
+        tag = release.get('tag_name', '')
+        if not release.get('draft') or release.get('prerelease'):
+            continue
+        if not tag_re.fullmatch(tag):
+            continue
+        deadline = publish_deadline(release)
+        if deadline and now > deadline + timedelta(hours=6):
+            warnings.append(
+                f'staged draft {tag} is overdue: due to publish by '
+                f'{deadline.isoformat()}, still a draft at {now.isoformat()}')
+    return warnings
+
+
+def warn_overdue_drafts(releases, tag_re=STAGED_TAG_RE, now=None):
+    warnings = overdue_drafts(releases, tag_re, now)
+    for warning in warnings:
+        print('::warning::' + warning)
+    return warnings
 
 
 def fetch_stars():
@@ -667,34 +765,49 @@ def render_changelog(notes):
     return ''.join(parts)
 
 
+def _checksum_asset(release, name, expected):
+    """The official .sha256 asset; draft URLs are not yet public, so
+    only the name/state are pinned there (bytes come via the asset API
+    and are still verified against size + digest below)."""
+    checksums = [a for a in release['assets'] if a['name'] == name + '.sha256'
+                 and a['state'] == 'uploaded'
+                 and (release.get('draft')
+                      or a['browser_download_url'] == expected + '.sha256')]
+    if len(checksums) != 1:
+        raise ValueError('Missing official checksum')
+    return checksums[0]
+
+
+def _fetch_checksum(release, info, checksum_info, name, output, expected):
+    local_sha = output / (name + '.sha256')
+    if local_sha.exists():
+        return local_sha.read_bytes()
+    url = asset_api_url(checksum_info) if release.get('draft') else expected + '.sha256'
+    try:
+        return fetch(url, 4096)
+    except urllib.error.HTTPError:
+        if not release.get('draft') and (info.get('digest') or '').startswith('sha256:'):
+            return f"{info['digest'][7:]}  {name}\n".encode('ascii')
+        raise
+
+
 def asset(release, name, output, limit=LIMIT):
     matches = [a for a in release['assets'] if a['name'] == name and a['state'] == 'uploaded']
     if len(matches) != 1:
         raise ValueError('Missing or duplicate asset: ' + name)
     info = matches[0]
     expected = f'https://github.com/{REPO}/releases/download/{release["tag_name"]}/{name}'
-    if info['browser_download_url'] != expected or not 0 < info['size'] <= limit:
+    if not 0 < info['size'] <= limit or (not release.get('draft')
+                                         and info['browser_download_url'] != expected):
         raise ValueError('Unexpected asset URL or size')
-    sha_url = expected + '.sha256'
-    checksums = [a for a in release['assets'] if a['name'] == name + '.sha256' and a['state'] == 'uploaded' and a['browser_download_url'] == sha_url]
-    if len(checksums) != 1:
-        raise ValueError('Missing official checksum')
-    local_sha = output / (name + '.sha256')
-    if local_sha.exists():
-        raw_sha = local_sha.read_bytes()
-    else:
-        try:
-            raw_sha = fetch(sha_url, 4096)
-        except urllib.error.HTTPError:
-            if (info.get('digest') or '').startswith('sha256:'):
-                raw_sha = f"{info['digest'][7:]}  {name}\n".encode('ascii')
-            else:
-                raise
+    checksum_info = _checksum_asset(release, name, expected)
+    raw_sha = _fetch_checksum(release, info, checksum_info, name, output, expected)
     checksum = raw_sha.decode('ascii').strip().split()
     if len(checksum) != 2 or checksum[1].lstrip('*') != name or not re.fullmatch('[0-9a-f]{64}', checksum[0]):
         raise ValueError('Invalid checksum file')
     local = output / name
-    body = local.read_bytes() if local.exists() else fetch(expected, limit)
+    download_url = asset_api_url(info) if release.get('draft') else expected
+    body = local.read_bytes() if local.exists() else fetch(download_url, limit)
     digest = hashlib.sha256(body).hexdigest()
     if len(body) != info['size'] or digest != checksum[0] or info.get('digest') not in (None, 'sha256:' + digest):
         raise ValueError('Release digest mismatch: ' + name)
@@ -711,23 +824,14 @@ def platform_asset(release, name, output):
         body, digest = asset(release, name, output)
         return name, size, digest, body
     expected = f'https://github.com/{REPO}/releases/download/{release["tag_name"]}/{name}'
-    if info[0]['browser_download_url'] != expected or size > PLATFORM_LIMIT:
+    if size > PLATFORM_LIMIT or (not release.get('draft')
+                                 and info[0]['browser_download_url'] != expected):
         raise ValueError('Unexpected asset URL or size')
-    sha_url = expected + '.sha256'
-    if len([a for a in release['assets'] if a['name'] == name + '.sha256' and a['state'] == 'uploaded'
-            and a['browser_download_url'] == sha_url]) != 1:
-        raise ValueError('Missing official checksum')
-    local_sha = output / (name + '.sha256')
-    if local_sha.exists():
-        raw_sha = local_sha.read_bytes()
-    else:
-        try:
-            raw_sha = fetch(sha_url, 4096)
-        except urllib.error.HTTPError:
-            if (info[0].get('digest') or '').startswith('sha256:'):
-                raw_sha = f"{info[0]['digest'][7:]}  {name}\n".encode('ascii')
-            else:
-                raise
+    # Large staged packages are verified from the draft's checksum
+    # asset (via the asset API); the returned href is the public URL
+    # the asset will have once the draft is published.
+    checksum_info = _checksum_asset(release, name, expected)
+    raw_sha = _fetch_checksum(release, info[0], checksum_info, name, output, expected)
     checksum = raw_sha.decode('ascii').strip().split()
     if len(checksum) != 2 or checksum[1].lstrip('*') != name or not re.fullmatch('[0-9a-f]{64}', checksum[0]):
         raise ValueError('Invalid checksum file')

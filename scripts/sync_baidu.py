@@ -282,7 +282,15 @@ def remove_files(folder, names):
 # ---------------------------------------------------------------- sources
 
 def download(url, dest, size=None, sha256=None):
-    req = urllib.request.Request(url, headers=UA)
+    headers = dict(UA)
+    if url.startswith("https://api.github.com/"):
+        # Staged draft asset: no anonymous URL exists during the
+        # 72-hour window, so download through the asset API.
+        token = os.environ.get("RELEASE_READ_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        headers["Accept"] = "application/octet-stream"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=300) as resp, open(dest, "wb") as fh:
         received = 0
         while True:
@@ -390,7 +398,148 @@ def movie_sources(platform=None):
                 continue
         else:
             src[key] = feed(name, suffix, exclude)
+    if os.environ.get("RELEASE_READ_TOKEN"):
+        try:
+            releases = json.loads(github_bytes(
+                "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+                "/releases?per_page=100", 4 * 1024 * 1024))
+            src.update(draft_movie_sources(releases, src))
+        except (BaiduError, OSError, ValueError) as exc:
+            # The published feeds still sync; only staging is skipped.
+            print(f"::warning::staged draft lookup failed ({exc}); "
+                  "syncing published feeds only")
     return src
+
+# ------------------------------------------------------- staged drafts
+# 72-hour official-site-first window: a draft release newer than the
+# published feed is the netdisk source, downloaded through the asset
+# API with RELEASE_READ_TOKEN. Without the token (or when the draft
+# list cannot be read) sources stay exactly the published feeds.
+
+DRAFT_PLATFORMS = {
+    "android-tv": ("android-tv", ("android-tv.apk",)),
+    "android-mobile": ("android-mobile", ("android-mobile.apk",)),
+    "ios": ("ios", ("ios-iphone-ipad-unsigned.ipa", "ios-unsigned.ipa")),
+    "ios14": ("ios", ("ios14-unsigned.ipa",)),
+    "appletv": ("appletv", ("tvos-appletv-unsigned.ipa", "appletv-unsigned.ipa")),
+    "harmonyos": ("harmonyos", ("harmonyos-universal.hap", "harmonyos.hap")),
+    "windows-setup": ("windows", ("windows-x64-setup.exe", "windows-setup.exe")),
+    "windows-zip": ("windows", ("windows-x64-portable.zip", "windows-x64.zip")),
+    "macos": ("macos", ("macos-desktop.zip", "macos.zip")),
+    "android-lite": ("android-lite", ("android-lite.apk",)),
+}
+
+
+def github_bytes(url, limit):
+    """Authenticated GitHub API read for staged draft metadata."""
+    headers = dict(UA)
+    token = os.environ.get("RELEASE_READ_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if "/releases/assets/" in url:
+        headers["Accept"] = "application/octet-stream"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
+                                timeout=60) as response:
+        body = response.read(limit + 1)
+    if len(body) > limit:
+        raise BaiduError("GitHub release response exceeds the size limit")
+    return body
+
+
+def _version_key(version):
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        return None
+    return tuple(int(part) for part in version.split("."))
+
+
+def _warn_overdue_drafts(releases):
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    for release in releases:
+        tag = release.get("tag_name", "")
+        if not release.get("draft") or release.get("prerelease"):
+            continue
+        if not any(re.fullmatch(re.escape(p) + r"-v\d+\.\d+\.\d+", tag)
+                   for p, _ in DRAFT_PLATFORMS.values()):
+            continue
+        deadline = None
+        match = re.search(r"<!--\s*publish-after:\s*([^>]+?)\s*-->",
+                          release.get("body") or "")
+        raw = match[1] if match else release.get("created_at")
+        try:
+            parsed = datetime.fromisoformat(str(raw).strip().replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            deadline = parsed if match else parsed + timedelta(hours=72)
+        except (TypeError, ValueError):
+            continue
+        if now > deadline + timedelta(hours=6):
+            print(f"::warning::staged draft {tag} is overdue: due to "
+                  f"publish by {deadline.isoformat()}, still a draft")
+
+
+def draft_movie_sources(releases, current):
+    """Overlay staged draft packages newer than the published feeds.
+
+    Returns {key: (name, asset_api_url, size, sha256, version)} for
+    the keys in `current` that have a complete newer draft. A draft
+    at or below the feed version never replaces it, so an old draft
+    publishing late cannot roll the folder back.
+    """
+    _warn_overdue_drafts(releases)
+    staged = {}
+    for key, source in current.items():
+        if key not in DRAFT_PLATFORMS:
+            continue
+        platform, suffixes = DRAFT_PLATFORMS[key]
+        current_key = _version_key(source[4])
+        best = None
+        for release in releases:
+            match = re.fullmatch(re.escape(platform) + r"-v(\d+\.\d+\.\d+)",
+                                 release.get("tag_name", ""))
+            if not match or not release.get("draft") or release.get("prerelease"):
+                continue
+            version = match[1]
+            if current_key is not None and _version_key(version) <= current_key:
+                continue
+            assets = {a.get("name"): a for a in release.get("assets", [])
+                      if a.get("state") == "uploaded"}
+            name = next((f"MarcoMovie-{version}-{suffix}" for suffix in suffixes
+                         if f"MarcoMovie-{version}-{suffix}" in assets
+                         and f"MarcoMovie-{version}-{suffix}.sha256" in assets),
+                        None)
+            if name is None:
+                continue
+            if best is None or _version_key(version) > _version_key(best[0]):
+                best = (version, release, name, assets)
+        if best is None:
+            continue
+        version, release, name, assets = best
+        info = assets[name]
+        size = info.get("size")
+        digest = info.get("digest") or ""
+        sha256 = digest[7:] if digest.startswith("sha256:") else None
+        if sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", sha256):
+            sha256 = None
+        if sha256 is None:
+            checksum = github_bytes(
+                "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+                f"/releases/assets/{assets[name + '.sha256']['id']}",
+                4096).decode("ascii").split()
+            if len(checksum) != 2 or checksum[1].lstrip("*") != name \
+                    or not re.fullmatch(r"[0-9a-f]{64}", checksum[0]):
+                raise BaiduError(f"staged draft checksum is invalid: {name}")
+            sha256 = checksum[0]
+        if type(size) is not int or not 0 < size <= 300 * 1024 * 1024 \
+                or type(info.get("id")) is not int:
+            raise BaiduError(f"staged draft asset metadata is invalid: {name}")
+        staged[key] = (name,
+                       "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+                       f"/releases/assets/{info['id']}",
+                       size, sha256, version)
+        print(f"[{key}] staged draft {release['tag_name']} leads the "
+              f"published feed ({source[4]} -> {version})")
+    return staged
 
 
 def _latest_apk(glob_pattern, name_re, label):
@@ -453,8 +602,11 @@ def published_bytes(url, limit):
     retry once without the token instead of failing the platform.
     """
     headers = dict(UA)
-    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    token = os.environ.get("RELEASE_READ_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if url.startswith("https://api.github.com/") and token:
+        headers["Authorization"] = "Bearer " + token
+    if "/releases/assets/" in url:
+        headers["Accept"] = "application/octet-stream"
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
                                     timeout=60) as response:
@@ -509,26 +661,40 @@ def validate_published_source(key, source):
         raise BaiduError("Package filename does not match the selected platform")
     tag = f"{platform}-v{version}"
     release_url = f"https://github.com/Pilipala9919/MarcoMovie/releases/download/{tag}/{name}"
-    if url not in (release_url, f"https://marcotv.wlj9919.top/movie/{name}"):
+    asset_match = re.fullmatch(
+        r"https://api\.github\.com/repos/Pilipala9919/MarcoMovie/releases/assets/(\d+)",
+        url or "")
+    if url not in (release_url, f"https://marcotv.wlj9919.top/movie/{name}") \
+            and not asset_match:
         raise BaiduError("Package URL does not match the official platform release")
     try:
         release = json.loads(published_bytes(
             f"https://api.github.com/repos/Pilipala9919/MarcoMovie/releases/tags/{tag}",
             4 * 1024 * 1024))
-        if (release.get("tag_name") != tag or release.get("draft")
-                or release.get("prerelease") or not release.get("published_at")):
+        draft = bool(release.get("draft"))
+        # A staged draft is accepted only through its asset-API URL
+        # (which requires the staging token); a public URL must be a
+        # published release. Every other check is identical.
+        if (release.get("tag_name") != tag or release.get("prerelease")
+                or (draft and not asset_match)
+                or (not draft and not release.get("published_at"))):
             raise BaiduError("The selected platform release is not publicly published")
         assets = release.get("assets", [])
         found = [a for a in assets if a.get("name") == name and a.get("state") == "uploaded"]
         checksums = [a for a in assets if a.get("name") == name + ".sha256"
                      and a.get("state") == "uploaded"]
         if (len(found) != 1 or len(checksums) != 1
-                or found[0].get("browser_download_url") != release_url
+                or (not draft and found[0].get("browser_download_url") != release_url)
+                or (asset_match and found[0].get("id") != int(asset_match[1]))
                 or found[0].get("size") != size
                 or found[0].get("digest") not in (None, "sha256:" + digest)
-                or checksums[0].get("browser_download_url") != release_url + ".sha256"):
+                or (not draft and checksums[0].get("browser_download_url") != release_url + ".sha256")):
             raise BaiduError("Published package metadata does not match the feed")
-        checksum = published_bytes(release_url + ".sha256", 4096).decode("ascii").split()
+        checksum_url = (
+            "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+            f"/releases/assets/{checksums[0]['id']}" if draft
+            else release_url + ".sha256")
+        checksum = published_bytes(checksum_url, 4096).decode("ascii").split()
         if len(checksum) != 2 or checksum != [digest, name]:
             raise BaiduError("Published package checksum does not match the feed")
     except (ValueError, TypeError, AttributeError) as exc:
@@ -557,6 +723,10 @@ def download_with_fallback(key, source, local):
     try:
         return download(url, local, size, digest)
     except (BaiduError, OSError) as exc:
+        if url.startswith("https://api.github.com/"):
+            # Staged draft asset: the public release URL does not
+            # exist yet, so there is nothing to fall back to.
+            raise
         alt = github_release_url(key, name, version)
         if alt == url:
             raise
