@@ -123,10 +123,10 @@
   "ios14": {
     "folder": "/MarcoMovie/iOS14",
     "share_url": "https://pan.quark.cn/s/ec14fc783349",
-    "file": "MarcoMovie-0.8.16-ios14-unsigned.ipa",
-    "version": "0.8.16",
-    "sha256": "a6e6f40beeb98adda58e87e72e8dc4242a536a5ef3f0be094f06b6322a851937",
-    "note_version": "0.8.16"
+    "file": "MarcoMovie-0.8.17-ios14-unsigned.ipa",
+    "version": "0.8.17",
+    "sha256": "6cb7c5680ceedafbd4c01b362dafdf36003959613761020333e4b17dca1f1d6d",
+    "note_version": "0.8.17"
   },
   "wp-pet-golden": {
     "folder": "/MarcoTV/壁纸-金毛",
