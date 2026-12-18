@@ -20,11 +20,16 @@ Wallpapers only change when a new one is added, so --wallpapers runs
 on demand, never on the daily schedule.
 
 Every app-package folder also carries a generated release note
-(【官网】更新说明-先看我.txt) refreshed on each normal sync: product,
-platform, current version, date, the official site, and the free /
-anti-resale reminder, so a copied folder still points back to the
-official download page. Wallpaper folders get no note, and explicit
---keep-old runs never touch it.
+(【官网】更新说明-先看我.txt): product, platform, current version,
+the official site, and the free / anti-resale reminder, so a copied
+folder still points back to the official download page. The note text
+is deterministic per version (no date), and the manifest records
+which version the note in the folder carries (note_version), so a
+normal sync only replaces the note when it is missing or the version
+changed -- delete + re-upload every run is unreliable on Baidu
+(rm frequently reports unknown_error) and risks losing the note.
+Wallpaper folders get no note, and explicit --keep-old runs never
+touch it.
 
 Requires the `baidu` CLI and a logged-in profile (jar file). Upload,
 share, list and remove run straight from Node against Baidu's web API
@@ -47,10 +52,8 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-from datetime import datetime
 from urllib.parse import urlsplit
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "scripts" / "baidu.json"
@@ -91,10 +94,12 @@ WALLPAPER_FOLDERS = {
 
 UA = {"User-Agent": "mtv-baidu-sync"}
 
-# Generated release note placed in every app-package folder and
-# refreshed on each normal sync (never in wallpaper folders, never on
-# --keep-old runs). Cleanup paths must always keep this file: it is
-# not a stale package. Key -> (product, platform label, official page)
+# Generated release note placed in every app-package folder (never in
+# wallpaper folders, never on --keep-old runs). Cleanup paths must
+# always keep this file: it is not a stale package. The manifest entry
+# records note_version -- the version the note currently in the folder
+# was generated for -- so same-version syncs skip the note entirely.
+# Key -> (product, platform label, official page)
 NOTE_NAME = "【官网】更新说明-先看我.txt"
 NOTE_LABELS = {
     "android-tv": ("MarcoMovie", "Android 电视版", "https://marco.pilipala9919.com/movie/"),
@@ -615,19 +620,18 @@ def verify_ios_publication(root, snapshot, before_upload=False):
         raise BaiduError("iOS share manifest changed during upload; publication stopped")
 
 
-def release_note_text(key, version, date_str=None):
+def release_note_text(key, version):
     """The generated note for one app-package folder.
 
-    Version always comes from the sync source data, never hard-coded;
-    the date is the sync day in Asia/Shanghai.
+    Version always comes from the sync source data, never hard-coded.
+    The text is fully deterministic for a given key + version (no
+    date): the same version always generates byte-identical content,
+    so an in-place note can be recognised and left alone.
     """
     product, platform, page = NOTE_LABELS[key]
-    if date_str is None:
-        date_str = datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
     return (
         f"{product} {platform} · 更新说明（先看我）\n"
         f"当前版本：{version}\n"
-        f"生成日期：{date_str}\n"
         "\n"
         f"官网：{page}\n"
         "新版下载、更新日志都在官网，国内用夸克 / 百度网盘免费下载。\n"
@@ -642,30 +646,64 @@ def release_note_text(key, version, date_str=None):
     )
 
 
-def sync_release_note(key, folder, version, tmpdir):
-    """Refresh the generated note in one app-package folder.
+def sync_release_note(key, folder, version, tmpdir, entry=None):
+    """Make sure the generated note in one app-package folder is current.
 
-    Replaces only the note file itself; the package is never touched,
-    so a note failure cannot lose the synced package (the caller
-    records the failure and the next run retries the note while the
-    package is recognised as already in place). Wallpaper keys and
-    version-less sources are skipped.
+    Returns "skipped" (note already carries this version), "refreshed"
+    (note replaced/uploaded and verified), "warning" (an old note is
+    still in place but could not be replaced; the caller must not
+    record note_version, so the next run retries), or False for
+    wallpaper keys / version-less sources. Raises only when the note
+    is missing from the folder and uploading it failed.
+
+    Skip rule: the manifest entry's note_version must equal the
+    current version AND the note must be present with exactly the
+    deterministic size. Size alone cannot prove the version (two
+    versions can generate same-size notes), and a missing note_version
+    record is treated as unknown, so the note is refreshed once and
+    recorded. The package itself is never touched.
     """
     if key not in NOTE_LABELS or not version:
         return False
+    text = release_note_text(key, version)
+    expected_size = len(text.encode("utf-8"))
+    names = [n for n, _ in list_folder(folder)]
+    note_present = NOTE_NAME in names
+    recorded = (entry or {}).get("note_version")
+    if (note_present and recorded == version
+            and remote_file_size(folder, NOTE_NAME) == expected_size):
+        print(f"  release note already current: {NOTE_NAME} ({version})")
+        return "skipped"
     local_dir = Path(tmpdir) / f"release-note-{key}"
     local_dir.mkdir(parents=True, exist_ok=True)
     local = local_dir / NOTE_NAME
-    local.write_text(release_note_text(key, version),
-                     encoding="utf-8", newline="\n")
-    names = [n for n, _ in list_folder(folder)]
-    if NOTE_NAME in names:
-        remove_files(folder, [NOTE_NAME])
-    upload_file(local, folder)
+    local.write_text(text, encoding="utf-8", newline="\n")
+    if note_present:
+        try:
+            remove_files(folder, [NOTE_NAME])
+        except BaiduError as exc:
+            # Baidu rm often reports unknown_error even when the
+            # delete landed (the CLI waits ~6s for the listing to
+            # refresh). Trust the folder listing, not the exit code:
+            # note gone -> fall through and upload; note still there
+            # -> keep the old note, warn, retry next run. Never fail
+            # the platform over a stale-but-present note.
+            if NOTE_NAME in [n for n, _ in list_folder(folder)]:
+                print(f"  warning: release note replace deferred, "
+                      f"old note kept ({exc})")
+                return "warning"
+    try:
+        upload_file(local, folder)
+    except BaiduError as exc:
+        if NOTE_NAME in [n for n, _ in list_folder(folder)]:
+            print(f"  warning: release note upload deferred, "
+                  f"old note kept ({exc})")
+            return "warning"
+        raise
     if NOTE_NAME not in [n for n, _ in list_folder(folder)]:
         raise BaiduError(f"release note not found in {folder} after upload")
     print(f"  release note refreshed: {NOTE_NAME} ({version})")
-    return True
+    return "refreshed"
 
 
 def prune_stale_files(folder, name):
@@ -805,8 +843,13 @@ def sync_platform(key, folder, source, manifest, tmpdir, dry_run, keep_old=False
     if not share_url:
         share_url, code = share_folder(folder, code or new_code())
         print(f"  new permanent share link: {share_url} (code {code})")
-    return {"folder": folder, "share_url": share_url, "code": code, "file": name,
-            "version": version, "sha256": sha256}
+    result = {"folder": folder, "share_url": share_url, "code": code,
+              "file": name, "version": version, "sha256": sha256}
+    if entry.get("note_version"):
+        # Carry the recorded note version forward; main() updates it
+        # only when the note is confirmed current for this version.
+        result["note_version"] = entry["note_version"]
+    return result
 
 
 def main(argv=None):
@@ -849,18 +892,25 @@ def main(argv=None):
             if args.keep_old or key not in NOTE_LABELS:
                 continue
             if args.dry_run:
-                print(f"[{key}] dry run: would refresh release note "
+                print(f"[{key}] dry run: would check release note "
                       f"{NOTE_NAME} ({sources[key][4]})")
                 continue
             try:
-                sync_release_note(key, folder, sources[key][4], tmpdir)
+                status = sync_release_note(key, folder, sources[key][4],
+                                           tmpdir, manifest[key])
             except (BaiduError, OSError) as exc:
                 # The package itself synced and its manifest entry above
-                # stands; only the note failed. Report it as an error so
-                # the run is visibly incomplete and the next run retries
-                # the note (package then recognised as already in place).
+                # stands; the note is missing and could not be uploaded.
+                # Report it as an error so the run is visibly incomplete
+                # and the next run retries the note (package then
+                # recognised as already in place). A stale-but-present
+                # note never reaches here: sync_release_note downgrades
+                # that to a warning and returns "warning".
                 print(f"[{key}] FAILED release note: {exc}")
                 errors.append(f"{key} (release note)")
+            else:
+                if status in ("skipped", "refreshed"):
+                    manifest[key]["note_version"] = sources[key][4]
     if not args.dry_run and (not args.keep_old or not errors):
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)
         tmp = MANIFEST.with_suffix(".tmp")

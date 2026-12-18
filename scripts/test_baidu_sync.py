@@ -168,23 +168,23 @@ class StaleManifestTests(unittest.TestCase):
 
 class ReleaseNoteTests(unittest.TestCase):
     """Generated 【官网】更新说明-先看我.txt, same contract as the
-    Quark script (this file is generated from it): refreshed each
-    normal sync from the source version, never pruned as stale,
-    refreshing it never touches the package."""
+    Quark script (this file is generated from it): deterministic per
+    version, manifest note_version lets same-version syncs skip it,
+    never pruned as stale, refreshing never touches the package."""
 
     def test_note_text_carries_version_and_official_page(self):
-        text = m.release_note_text("ios", VERSION, "2026-12-18")
+        text = m.release_note_text("ios", VERSION)
         self.assertIn("MarcoMovie", text)
         self.assertIn(f"当前版本：{VERSION}", text)
         self.assertIn("https://marco.pilipala9919.com/movie/", text)
+        self.assertNotIn("生成日期", text)
         self.assertIn("完全免费", text)
         self.assertIn("先转存到自己的网盘再下载", text)
         self.assertIn("腾讯频道「Marco交流区」", text)
         self.assertEqual(set(m.NOTE_LABELS),
                          set(m.MOVIE_FOLDERS) | set(m.TV_FOLDERS))
 
-    def test_note_refresh_replaces_only_the_note(self):
-        state = {"names": [NAME, m.NOTE_NAME]}
+    def run_note(self, state, entry=None, remove_error=None):
         removed, uploaded = [], []
 
         def fake_list(folder):
@@ -192,6 +192,8 @@ class ReleaseNoteTests(unittest.TestCase):
 
         def fake_remove(folder, names):
             removed.append(list(names))
+            if remove_error:
+                raise remove_error
             state["names"] = [n for n in state["names"] if n not in names]
 
         def fake_upload(local, folder):
@@ -200,13 +202,47 @@ class ReleaseNoteTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir, \
                 patch.object(m, "list_folder", side_effect=fake_list), \
+                patch.object(m, "remote_file_size",
+                             return_value=state.get("note_size")), \
                 patch.object(m, "remove_files", side_effect=fake_remove), \
                 patch.object(m, "upload_file", side_effect=fake_upload):
-            self.assertTrue(m.sync_release_note(
-                "ios", "/MarcoMovie/iOS", VERSION, tmpdir))
+            status = m.sync_release_note(
+                "ios", "/MarcoMovie/iOS", VERSION, tmpdir, entry)
+        return status, removed, uploaded
+
+    def test_same_version_note_in_place_skips_refresh(self):
+        size = len(m.release_note_text("ios", VERSION).encode())
+        state = {"names": [NAME, m.NOTE_NAME], "note_size": size}
+        status, removed, uploaded = self.run_note(
+            state, entry={"note_version": VERSION})
+        self.assertEqual(status, "skipped")
+        self.assertEqual(removed, [])
+        self.assertEqual(uploaded, [])
+
+    def test_note_refresh_replaces_only_the_note(self):
+        state = {"names": [NAME, m.NOTE_NAME], "note_size": 1}
+        status, removed, uploaded = self.run_note(state, entry={})
+        self.assertEqual(status, "refreshed")
         self.assertEqual(removed, [[m.NOTE_NAME]])
         self.assertEqual(uploaded, [m.NOTE_NAME])
         self.assertIn(NAME, state["names"])
+
+    def test_missing_note_uploads_without_remove(self):
+        state = {"names": [NAME]}
+        status, removed, uploaded = self.run_note(
+            state, entry={"note_version": VERSION})
+        self.assertEqual(status, "refreshed")
+        self.assertEqual(removed, [])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+
+    def test_rm_failure_with_old_note_kept_is_warning(self):
+        state = {"names": [NAME, m.NOTE_NAME], "note_size": 1}
+        status, removed, uploaded = self.run_note(
+            state, entry={},
+            remove_error=m.BaiduError("baidu rm failed"))
+        self.assertEqual(status, "warning")
+        self.assertEqual(uploaded, [])
+        self.assertIn(m.NOTE_NAME, state["names"])
 
     def test_prune_keeps_note(self):
         removed = []

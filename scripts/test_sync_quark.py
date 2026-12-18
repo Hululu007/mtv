@@ -145,23 +145,59 @@ class TvSourcesTests(unittest.TestCase):
 class ReleaseNoteTests(unittest.TestCase):
     """Generated 【官网】更新说明-先看我.txt in every app-package folder.
 
-    Refreshed each normal sync from the source version; cleanup paths
-    must never treat it as a stale package, and refreshing it must
-    never touch the package itself.
+    Deterministic per version; the manifest note_version record lets
+    same-version syncs skip the note entirely (Quark rm is unreliable,
+    so delete + re-upload every run both spams failures and risks
+    losing the note). Cleanup paths must never treat it as a stale
+    package, and refreshing it must never touch the package itself.
     """
 
+    def run_note(self, state, version="0.7.23", entry=None,
+                 remove_error=None, upload_error=None):
+        removed, uploaded, bodies = [], [], {}
+
+        def fake_list(folder):
+            return [(n, "file") for n in state["names"]]
+
+        def fake_size(folder, name):
+            return state.get("note_size")
+
+        def fake_remove(folder, names):
+            removed.append(list(names))
+            if remove_error:
+                raise remove_error
+            state["names"] = [n for n in state["names"] if n not in names]
+
+        def fake_upload(local, folder):
+            uploaded.append(Path(local).name)
+            if upload_error:
+                raise upload_error
+            bodies[Path(local).name] = Path(local).read_text(encoding="utf-8")
+            state["names"].append(Path(local).name)
+
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "list_folder", side_effect=fake_list), \
+                patch.object(m, "remote_file_size", side_effect=fake_size), \
+                patch.object(m, "remove_files", side_effect=fake_remove), \
+                patch.object(m, "upload_file", side_effect=fake_upload):
+            status = m.sync_release_note(
+                "android-tv", "/MarcoMovie/电视版", version, tmpdir, entry)
+        return status, removed, uploaded, bodies
+
+
     def test_note_text_carries_version_and_official_page(self):
-        text = m.release_note_text("android-tv", "0.7.23", "2026-12-18")
+        text = m.release_note_text("android-tv", "0.7.23")
         self.assertIn("MarcoMovie", text)
         self.assertIn("Android 电视版", text)
         self.assertIn("当前版本：0.7.23", text)
-        self.assertIn("生成日期：2026-12-18", text)
+        self.assertNotIn("生成日期", text)
+        self.assertEqual(text, m.release_note_text("android-tv", "0.7.23"))
         self.assertIn("https://marco.pilipala9919.com/movie/", text)
         self.assertIn("完全免费", text)
         self.assertIn("二开冒充", text)
         self.assertIn("先转存到自己的网盘再下载", text)
         self.assertIn("腾讯频道「Marco交流区」", text)
-        tv = m.release_note_text("tv", "0.26.0", "2026-12-18")
+        tv = m.release_note_text("tv", "0.26.0")
         self.assertIn("MarcoTV", tv)
         self.assertIn("https://marco.pilipala9919.com/tv/", tv)
 
@@ -169,32 +205,92 @@ class ReleaseNoteTests(unittest.TestCase):
         self.assertEqual(set(m.NOTE_LABELS),
                          set(m.MOVIE_FOLDERS) | set(m.TV_FOLDERS))
 
-    def test_note_refresh_replaces_only_the_note(self):
-        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME]}
-        removed, uploaded, bodies = [], [], {}
+    def test_same_version_note_in_place_skips_refresh(self):
+        size = len(m.release_note_text("android-tv", "0.7.23").encode())
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME],
+                 "note_size": size}
+        status, removed, uploaded, _ = self.run_note(
+            state, entry={"note_version": "0.7.23"})
+        self.assertEqual(status, "skipped")
+        self.assertEqual(removed, [])
+        self.assertEqual(uploaded, [])
+
+    def test_version_change_refreshes_even_at_same_size(self):
+        # 0.7.22 and 0.7.23 notes are byte-identical in size; only the
+        # manifest note_version record can tell them apart.
+        size = len(m.release_note_text("android-tv", "0.7.23").encode())
+        self.assertEqual(
+            size, len(m.release_note_text("android-tv", "0.7.22").encode()))
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME],
+                 "note_size": size}
+        status, removed, uploaded, bodies = self.run_note(
+            state, entry={"note_version": "0.7.22"})
+        self.assertEqual(status, "refreshed")
+        self.assertEqual(removed, [[m.NOTE_NAME]])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+        self.assertIn("当前版本：0.7.23", bodies[m.NOTE_NAME])
+        self.assertIn("MarcoMovie-0.7.23-android-tv.apk", state["names"])
+
+    def test_missing_record_refreshes_once(self):
+        size = len(m.release_note_text("android-tv", "0.7.23").encode())
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME],
+                 "note_size": size}
+        status, removed, uploaded, _ = self.run_note(state, entry={})
+        self.assertEqual(status, "refreshed")
+        self.assertEqual(removed, [[m.NOTE_NAME]])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+
+    def test_missing_note_uploads_without_remove(self):
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk"]}
+        status, removed, uploaded, _ = self.run_note(
+            state, entry={"note_version": "0.7.23"})
+        self.assertEqual(status, "refreshed")
+        self.assertEqual(removed, [])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+        self.assertIn(m.NOTE_NAME, state["names"])
+
+    def test_rm_failure_with_old_note_kept_is_warning(self):
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME],
+                 "note_size": 1}
+        status, removed, uploaded, _ = self.run_note(
+            state, entry={"note_version": "0.7.22"},
+            remove_error=m.QuarkError("quark rm failed (unknown_error)"))
+        self.assertEqual(status, "warning")
+        self.assertEqual(uploaded, [])
+        self.assertIn(m.NOTE_NAME, state["names"])
+
+    def test_rm_false_alarm_falls_through_to_upload(self):
+        # rm reports failure but the delete landed (listing refresh
+        # lag): the note is gone, so upload proceeds and succeeds.
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME],
+                 "note_size": 1}
 
         def fake_list(folder):
             return [(n, "file") for n in state["names"]]
 
         def fake_remove(folder, names):
-            removed.append(list(names))
             state["names"] = [n for n in state["names"] if n not in names]
+            raise m.QuarkError("quark rm failed (unknown_error)")
 
         def fake_upload(local, folder):
-            uploaded.append(Path(local).name)
-            bodies[Path(local).name] = Path(local).read_text(encoding="utf-8")
             state["names"].append(Path(local).name)
 
         with tempfile.TemporaryDirectory() as tmpdir, \
                 patch.object(m, "list_folder", side_effect=fake_list), \
+                patch.object(m, "remote_file_size", return_value=1), \
                 patch.object(m, "remove_files", side_effect=fake_remove), \
                 patch.object(m, "upload_file", side_effect=fake_upload):
-            self.assertTrue(m.sync_release_note(
-                "android-tv", "/MarcoMovie/电视版", "0.7.23", tmpdir))
-        self.assertEqual(removed, [[m.NOTE_NAME]])
-        self.assertEqual(uploaded, [m.NOTE_NAME])
-        self.assertIn("当前版本：0.7.23", bodies[m.NOTE_NAME])
-        self.assertIn("MarcoMovie-0.7.23-android-tv.apk", state["names"])
+            status = m.sync_release_note(
+                "android-tv", "/MarcoMovie/电视版", "0.7.23", tmpdir,
+                {"note_version": "0.7.22"})
+        self.assertEqual(status, "refreshed")
+        self.assertIn(m.NOTE_NAME, state["names"])
+
+    def test_missing_note_upload_failure_raises(self):
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk"]}
+        with self.assertRaises(m.QuarkError):
+            self.run_note(state, entry={},
+                          upload_error=m.QuarkError("upload failed"))
 
     def test_wallpaper_key_gets_no_note(self):
         with tempfile.TemporaryDirectory() as tmpdir, \

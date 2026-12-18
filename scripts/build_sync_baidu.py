@@ -345,15 +345,25 @@ old_share = '''    share_url = entry.get("share_url")
     if not share_url:
         share_url = share_folder(folder)
         print(f"  new permanent share link: {share_url}")
-    return {"folder": folder, "share_url": share_url, "file": name,
-            "version": version, "sha256": sha256}'''
+    result = {"folder": folder, "share_url": share_url, "file": name,
+              "version": version, "sha256": sha256}
+    if entry.get("note_version"):
+        # Carry the recorded note version forward; main() updates it
+        # only when the note is confirmed current for this version.
+        result["note_version"] = entry["note_version"]
+    return result'''
 new_share = '''    share_url = entry.get("share_url")
     code = entry.get("code")
     if not share_url:
         share_url, code = share_folder(folder, code or new_code())
         print(f"  new permanent share link: {share_url} (code {code})")
-    return {"folder": folder, "share_url": share_url, "code": code, "file": name,
-            "version": version, "sha256": sha256}'''
+    result = {"folder": folder, "share_url": share_url, "code": code,
+              "file": name, "version": version, "sha256": sha256}
+    if entry.get("note_version"):
+        # Carry the recorded note version forward; main() updates it
+        # only when the note is confirmed current for this version.
+        result["note_version"] = entry["note_version"]
+    return result'''
 assert old_share in text
 text = text.replace(old_share, new_share)
 old_dry = '''        return entry or {"folder": folder, "share_url": None, "file": name,
