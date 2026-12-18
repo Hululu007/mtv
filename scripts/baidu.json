@@ -3,9 +3,9 @@
     "folder": "/MarcoMovie/iOS14",
     "share_url": "https://pan.baidu.com/s/1HqDyU3IJ1nIqNOLYTOFZgQ?pwd=4fe8",
     "code": "4fe8",
-    "file": "MarcoMovie-0.8.15-ios14-unsigned.ipa",
-    "version": "0.8.15",
-    "sha256": "020bc4b550037ad7a6d3a35889dc72858e0209da7a71cee43836bf6f05491d4e"
+    "file": "MarcoMovie-0.8.16-ios14-unsigned.ipa",
+    "version": "0.8.16",
+    "sha256": "a6e6f40beeb98adda58e87e72e8dc4242a536a5ef3f0be094f06b6322a851937"
   },
   "wp-pet-panda": {
     "folder": "/MarcoTV/壁纸-熊猫",
@@ -83,9 +83,9 @@
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.baidu.com/s/1rj7ew3mFNk-JewosYWb4Jw?pwd=ic9r",
     "code": "ic9r",
-    "file": "MarcoMovie-0.8.15-ios-iphone-ipad-unsigned.ipa",
-    "version": "0.8.15",
-    "sha256": "931c767da03281c11b142180b2333d43418b546b2fd0d3121ce6138cc3b1727e"
+    "file": "MarcoMovie-0.8.16-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.16",
+    "sha256": "ae2c41e270c6a20bfe14f64fc3cadbf0da6f458608bfaf391220a41650990cb5"
   },
   "harmonyos": {
     "folder": "/MarcoMovie/鸿蒙版",
