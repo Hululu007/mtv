@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "platform": "android-mobile",
-  "versionName": "0.7.31",
-  "versionCode": 131,
+  "versionName": "0.7.32",
+  "versionCode": 132,
   "minSdk": 23,
   "prerelease": false,
-  "notes": "# Marco Movie Android 手机 / 平板 0.7.31\n\n适用于 Android 6 及以上，版本代码 131。沿用正式签名，可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **首页顶栏与底部导航双样式回归与快捷切换**：恢复经典悬浮样式（首页经典品牌字标 + 右侧「多仓 / 换源 / 配置」三键浮栏 + 经典液态玻璃悬浮底栏 / 平板侧边栏），与新版「灵动胶囊」样式自由共存；可在「设置 → 外观与导航」独立切换，或长按底部「设置」按钮从快捷菜单一键切换，全面适配折叠屏、平板顶/侧栏与隐私模式。\n- **MPV HDR10 / B 站画面偏暗与外挂中文字幕渲染修复**：色调映射升级为 `bt.2390` + `target-peak=203`，对 B 站及 HDR10 / HLG / 10-bit / 杜比视界流在首帧前预检启用 `mediacodec-copy` + `vo=gpu-next`（普通 SDR 与直播维持零拷贝 `mediacodec` + `vo=gpu`），并在运行时自动提升不透明硬解 HDR10 轨道同时保留续播定位；自动部署系统 CJK 字体软链至 `libass` 并强制开启字幕可见，彻底消除外挂中文字幕不显示或方块乱码。\n- **本地字幕导入全链路修复**：支持从系统文件选择器导入 `.srt` / `.ass` / `.ssa` / `.vtt` / `.ttml` 及 `.zip` 字幕包（兼容中文文件名 ZIP 与 UTF-8 / UTF-16 / GB18030 / Big5 / Windows-1252 自动识别），后台安全暂存并在选完后自动续播；修复 Media3 文本轨道禁用未重新打开、字幕源 ID 冲突与手机端字幕挂载问题。\n- **电视直播无感切全屏、无缝返回与上次观看频道记忆**：直播预览切入全屏与退出返回直播页直接复用当前播放引擎和画面纹理，彻底消除黑屏重新连接与返回后自动跳回默认首台；按直播源自动记忆上次观看的分组、频道与线路，下次进入自动续播上次观看频道。\n- **应用内悬浮小窗与系统画中画（PiP）体验统一**：优化悬浮小窗视觉去暗幕，点击小窗左上角放大按钮统一返回原播放详情页续播；横屏与竖屏全屏点击画中画及上滑返回桌面均直入系统桌面画中画（默认开启自动画中画），并加固根壳层、搜索页与全屏播放页对系统 PiP 窗口尺寸和 `sourceRectHint` 的边界防护。\n- **夸克 / 百度网盘下载、夸克 App 登录唤起与蓝光原盘 `.iso` (`3002`) 播放修复**：修复夸克/百度网盘解析下载与流式代理兼容问题，补齐 Android 11+ 包可见性声明解决夸克登录点击打开网盘 App 无反应；增强蓝光原盘 `.iso` 识别、UDF 2.50 读取、SSRF 安全防护与租约及时回收。\n",
-  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.31/MarcoMovie-0.7.31-android-mobile.apk",
-  "size": 103293597,
-  "sha256": "66198312d6df6a81e9064c1129f1501b889d9df7e1e79c012ea1283728d18800",
-  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.31-android-mobile.apk",
+  "notes": "# Marco Movie Android 手机 / 平板 0.7.32\n\n适用于 Android 6 及以上，版本代码 132。沿用正式签名，可覆盖升级此前的手机版并保留本地配置与收藏；本次更新仅面向 Android 手机和平板，不更改电视端或其他平台。\n\n- **Android 16/17 底层稳定与防崩溃加固**：修复 Mali / Immortalis GPU（玄戒 O1、天玑、Exynos、Tensor 等）在 Android 16/17 上使用 MPV `vo=gpu-next` 时由 `libplacebo` 触发的 `glGetQueryObjectuiv` Native `SIGSEGV` 闪退，自动切换安全 `vo=gpu` 并保留 HDR10 色调映射；系统性排查并修复文件描述符（FD）与内存泄漏、输入法通道及窗口生命周期异常，消除 Android 16 偶发 `InputChannel` `SIGABRT` 闪退。\n- **MPV B 站「真彩 HDR」暗沉与画质切换修复**：自动识别 `.mpd` / 查询参数 DASH 流直连 Media3 硬件 HDR10 `SurfaceView` 并跳过磁盘单文件缓存，彻底解决内置 `libmpv` 不支持 DASH 导致回退后画面锁死在 8-bit SDR `TextureView` 发暗的问题；同步完善内嵌小窗与全屏画质切换时的请求头保留、缓存块完整性校验及并发淘汰防护。\n- **设置页弹窗关闭闪烁与状态栏抖动修复**：分离底部弹窗遮罩层与卡片容器，消除关闭时整卡半透与重绘闪烁；全系统版本统一浅色/深色状态栏图标极性；设置页弹窗关闭改为原地刷新并用 `OnPreDrawListener` 锁定滚动位置，彻底消除 1 帧回顶闪跳与抽搐；同步补充「播放页状态信息与位置」随控件隐藏说明与搜索词。\n- **夸克网盘 404 恢复与转码 HLS 兼容**：增强夸克原盘异常重开后的 HTTP 404 / 21001 重试与自动重存新 `fid` 恢复，将夸克转码 `.m3u8` 移交 `HlsStreamProxy` 避免单文件代理 502/403，并补全账号切换或隐私模式下的撤销守卫。\n- **应用内更新检测体验升级**：版本检测支持打开即自动复查、真实切换源站后立即重检、安装后自动清理陈旧缓存与角标联动刷新，消除“已有新版却误提示已是最新”或重复提示已安装的问题。\n- **多项手机端已确认 Issue 集中修复**：修复浅色模式下目录/云盘/磁力页画布与壁纸遮罩对比度及重复 TV 大标题；修正全屏左上角艺术水印挖孔避让与 180° 旋转实时刷新；实现自动连播/切集/跨 50 集分页/自动切线后的详情页选集高亮、主播放钮与下载按钮同步联动；修复切换或合并多仓子仓库及自动刷新后「切换子仓库」入口消失；打通 WebDAV 多端同步跨设备重复历史折叠与时钟偏差安全墓碑，杜绝电视/手机重复观影记录。\n",
+  "githubUrl": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.32/MarcoMovie-0.7.32-android-mobile.apk",
+  "size": 103318173,
+  "sha256": "bd2924b8ac7456cd7bc3eb6b0731c5d8e71bff65bbce644d193f1c6b9f2afe52",
+  "url": "https://marcotv.wlj9919.top/movie/MarcoMovie-0.7.32-android-mobile.apk",
   "packages": {
-    "MarcoMovie-0.7.31-android-mobile.apk": {
-      "size": 103293597,
-      "sha256": "66198312d6df6a81e9064c1129f1501b889d9df7e1e79c012ea1283728d18800",
-      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.31/MarcoMovie-0.7.31-android-mobile.apk"
+    "MarcoMovie-0.7.32-android-mobile.apk": {
+      "size": 103318173,
+      "sha256": "bd2924b8ac7456cd7bc3eb6b0731c5d8e71bff65bbce644d193f1c6b9f2afe52",
+      "url": "https://github.com/Pilipala9919/MarcoMovie/releases/download/android-mobile-v0.7.32/MarcoMovie-0.7.32-android-mobile.apk"
     }
   },
-  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.31"
+  "release_url": "https://github.com/Pilipala9919/MarcoMovie/releases/tag/android-mobile-v0.7.32"
 }

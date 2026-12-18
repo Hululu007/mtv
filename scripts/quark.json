@@ -9,16 +9,16 @@
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
     "share_url": "https://pan.quark.cn/s/370912cb6556",
-    "file": "MarcoMovie-0.7.31-android-mobile.apk",
-    "version": "0.7.31",
-    "sha256": "66198312d6df6a81e9064c1129f1501b889d9df7e1e79c012ea1283728d18800"
+    "file": "MarcoMovie-0.7.32-android-mobile.apk",
+    "version": "0.7.32",
+    "sha256": "bd2924b8ac7456cd7bc3eb6b0731c5d8e71bff65bbce644d193f1c6b9f2afe52"
   },
   "ios": {
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.quark.cn/s/88f59851a6f7",
-    "file": "MarcoMovie-0.8.15-ios-iphone-ipad-unsigned.ipa",
-    "version": "0.8.15",
-    "sha256": "931c767da03281c11b142180b2333d43418b546b2fd0d3121ce6138cc3b1727e"
+    "file": "MarcoMovie-0.8.16-ios-iphone-ipad-unsigned.ipa",
+    "version": "0.8.16",
+    "sha256": "ae2c41e270c6a20bfe14f64fc3cadbf0da6f458608bfaf391220a41650990cb5"
   },
   "windows-setup": {
     "folder": "/MarcoMovie/Windows安装版",
@@ -114,9 +114,9 @@
   "ios14": {
     "folder": "/MarcoMovie/iOS14",
     "share_url": "https://pan.quark.cn/s/ec14fc783349",
-    "file": "MarcoMovie-0.8.15-ios14-unsigned.ipa",
-    "version": "0.8.15",
-    "sha256": "020bc4b550037ad7a6d3a35889dc72858e0209da7a71cee43836bf6f05491d4e"
+    "file": "MarcoMovie-0.8.16-ios14-unsigned.ipa",
+    "version": "0.8.16",
+    "sha256": "a6e6f40beeb98adda58e87e72e8dc4242a536a5ef3f0be094f06b6322a851937"
   },
   "wp-pet-golden": {
     "folder": "/MarcoTV/壁纸-金毛",
