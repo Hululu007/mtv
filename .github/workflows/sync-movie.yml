@@ -28,6 +28,7 @@ jobs:
       - name: Sync independent published releases
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_READ_TOKEN: ${{ secrets.RELEASE_READ_TOKEN }}
         run: python scripts/sync_platform_packages.py --output movie
       - name: Install quark-cli
         run: |
@@ -38,6 +39,7 @@ jobs:
         continue-on-error: true
         env:
           QUARK_COOKIES_JSON: ${{ secrets.QUARK_COOKIES_JSON }}
+          RELEASE_READ_TOKEN: ${{ secrets.RELEASE_READ_TOKEN }}
         run: |
           mkdir -p ~/.quark-cli
           printf '%s' "$QUARK_COOKIES_JSON" > ~/.quark-cli/profile.cookies.json
@@ -57,12 +59,14 @@ jobs:
         env:
           BAIDU_BDUSS: ${{ secrets.BAIDU_BDUSS }}
           BAIDU_STOKEN: ${{ secrets.BAIDU_STOKEN }}
+          RELEASE_READ_TOKEN: ${{ secrets.RELEASE_READ_TOKEN }}
         run: |
           BaiduPCS-Go login -bduss="$BAIDU_BDUSS" -stoken="$BAIDU_STOKEN"
           BaiduPCS-Go who
           python scripts/sync_baidu.py --movie
       - name: Refresh independent release information
         env:
+          RELEASE_READ_TOKEN: ${{ secrets.RELEASE_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/sync_platform_packages.py --output movie
       - name: Publish changed Movie files
