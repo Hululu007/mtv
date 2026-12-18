@@ -389,6 +389,30 @@ class StagedDraftSourceTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 m.validate_published_source("ios", public)
 
+    def test_validate_staged_draft_falls_back_to_releases_list_on_tag_404(self):
+        import json as _json
+        name = "MarcoMovie-0.8.17-ios-iphone-ipad-unsigned.ipa"
+        source = (name,
+                  "https://api.github.com/repos/Pilipala9919/MarcoMovie"
+                  "/releases/assets/101", 1234, "b" * 64, "0.8.17")
+        def published(url, limit):
+            if url.endswith("/releases/tags/ios-v0.8.17"):
+                raise m.QuarkError("Cannot verify the published GitHub release")
+            if url.endswith("/releases?per_page=100"):
+                return _json.dumps([self.draft("0.8.17")]).encode()
+            if url.endswith("/releases/assets/102"):
+                return ("b" * 64 + "  " + name).encode()
+            raise AssertionError(url)
+        with patch.object(m, "published_bytes", side_effect=published):
+            m.validate_published_source("ios", source)
+            # Public URL must NOT fall back to draft listing.
+            public = (name,
+                      "https://github.com/Pilipala9919/MarcoMovie/releases"
+                      "/download/ios-v0.8.17/" + name,
+                      1234, "b" * 64, "0.8.17")
+            with self.assertRaises(m.QuarkError):
+                m.validate_published_source("ios", public)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -666,9 +666,31 @@ def validate_published_source(key, source):
             and not asset_match:
         raise QuarkError("Package URL does not match the official platform release")
     try:
-        release = json.loads(published_bytes(
-            f"https://api.github.com/repos/Pilipala9919/MarcoMovie/releases/tags/{tag}",
-            4 * 1024 * 1024))
+        try:
+            release = json.loads(published_bytes(
+                f"https://api.github.com/repos/Pilipala9919/MarcoMovie/releases/tags/{tag}",
+                4 * 1024 * 1024))
+        except QuarkError:
+            if not asset_match:
+                raise
+            # GitHub's /releases/tags/{tag} returns HTTP 404 for draft releases
+            # because drafts do not have a git tag ref yet; look up the matching
+            # staged draft from /releases (authenticated via RELEASE_READ_TOKEN).
+            releases = json.loads(published_bytes(
+                "https://api.github.com/repos/Pilipala9919/MarcoMovie/releases?per_page=100",
+                4 * 1024 * 1024))
+            asset_id = int(asset_match[1])
+            matches = [
+                r for r in (releases if isinstance(releases, list) else [])
+                if isinstance(r, dict)
+                and r.get("tag_name") == tag
+                and r.get("draft")
+                and not r.get("prerelease")
+                and any(a.get("id") == asset_id for a in (r.get("assets") or []))
+            ]
+            if len(matches) != 1:
+                raise QuarkError("Cannot verify the published GitHub release")
+            release = matches[0]
         draft = bool(release.get("draft"))
         # A staged draft is accepted only through its asset-API URL
         # (which requires the staging token); a public URL must be a
