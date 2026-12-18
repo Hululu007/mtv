@@ -4,49 +4,56 @@
     "share_url": "https://pan.quark.cn/s/b9207bfb5e53",
     "file": "MarcoMovie-0.7.23-android-tv.apk",
     "version": "0.7.23",
-    "sha256": "09f76287999d2ba78279d22772c4189a5f9e16f48be184af111e133a982cfd84"
+    "sha256": "09f76287999d2ba78279d22772c4189a5f9e16f48be184af111e133a982cfd84",
+    "note_version": "0.7.23"
   },
   "android-mobile": {
     "folder": "/MarcoMovie/手机版",
     "share_url": "https://pan.quark.cn/s/370912cb6556",
     "file": "MarcoMovie-0.7.32-android-mobile.apk",
     "version": "0.7.32",
-    "sha256": "bd2924b8ac7456cd7bc3eb6b0731c5d8e71bff65bbce644d193f1c6b9f2afe52"
+    "sha256": "bd2924b8ac7456cd7bc3eb6b0731c5d8e71bff65bbce644d193f1c6b9f2afe52",
+    "note_version": "0.7.32"
   },
   "ios": {
     "folder": "/MarcoMovie/iOS",
     "share_url": "https://pan.quark.cn/s/88f59851a6f7",
     "file": "MarcoMovie-0.8.16-ios-iphone-ipad-unsigned.ipa",
     "version": "0.8.16",
-    "sha256": "ae2c41e270c6a20bfe14f64fc3cadbf0da6f458608bfaf391220a41650990cb5"
+    "sha256": "ae2c41e270c6a20bfe14f64fc3cadbf0da6f458608bfaf391220a41650990cb5",
+    "note_version": "0.8.16"
   },
   "windows-setup": {
     "folder": "/MarcoMovie/Windows安装版",
     "share_url": "https://pan.quark.cn/s/340eb49a4242",
     "file": "MarcoMovie-0.7.7-windows-x64-setup.exe",
     "version": "0.7.7",
-    "sha256": "28efb3c6884298115a4b225a8b8f4478c4ffb3dc2946c94019a6ce435e7637f4"
+    "sha256": "28efb3c6884298115a4b225a8b8f4478c4ffb3dc2946c94019a6ce435e7637f4",
+    "note_version": "0.7.7"
   },
   "windows-zip": {
     "folder": "/MarcoMovie/Windows绿色版",
     "share_url": "https://pan.quark.cn/s/097b525e7317",
     "file": "MarcoMovie-0.7.7-windows-x64-portable.zip",
     "version": "0.7.7",
-    "sha256": "334a3b07942979f98f692689245f8052327b85cb62dc3cdedffe746bd61c292f"
+    "sha256": "334a3b07942979f98f692689245f8052327b85cb62dc3cdedffe746bd61c292f",
+    "note_version": "0.7.7"
   },
   "macos": {
     "folder": "/MarcoMovie/macOS",
     "share_url": "https://pan.quark.cn/s/c7be45d7a4b5",
     "file": "MarcoMovie-0.7.4-macos-desktop.zip",
     "version": "0.7.4",
-    "sha256": "afc58cc70682c69e94160c391ba32b79ec4e5425a2fd05217dd8ace7ffbb4f1c"
+    "sha256": "afc58cc70682c69e94160c391ba32b79ec4e5425a2fd05217dd8ace7ffbb4f1c",
+    "note_version": "0.7.4"
   },
   "android-lite": {
     "folder": "/MarcoMovie/轻量版",
     "share_url": "https://pan.quark.cn/s/6d0af5ae83ab",
     "file": "MarcoMovie-0.5.12-android-lite.apk",
     "version": "0.5.12",
-    "sha256": "b4ee02d6a6d4aaa9753672ed5d0b5cfa43f7814ae66de0d243a4030f791d4a56"
+    "sha256": "b4ee02d6a6d4aaa9753672ed5d0b5cfa43f7814ae66de0d243a4030f791d4a56",
+    "note_version": "0.5.12"
   },
   "tv": {
     "folder": "/MarcoTV/电视版",
@@ -67,14 +74,16 @@
     "share_url": "https://pan.quark.cn/s/1b944e395566",
     "file": "MarcoMovie-0.2.1-tvos-appletv-unsigned.ipa",
     "version": "0.2.1",
-    "sha256": "941250f67018166e9e2232da29073a0538a3ab551fa292f2d4637ab792c4abeb"
+    "sha256": "941250f67018166e9e2232da29073a0538a3ab551fa292f2d4637ab792c4abeb",
+    "note_version": "0.2.1"
   },
   "harmonyos": {
     "folder": "/MarcoMovie/鸿蒙版",
     "share_url": "https://pan.quark.cn/s/fb5983e623c9",
     "file": "MarcoMovie-0.2.2-harmonyos-universal.hap",
     "version": "0.2.2",
-    "sha256": "7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e"
+    "sha256": "7036883d83276c47ec5937243a522e2ca7cb1e3cd3d6909e0dbaf0fcf627927e",
+    "note_version": "0.2.2"
   },
   "wp-squirrel": {
     "folder": "/MarcoTV/壁纸-顽皮小松鼠",
@@ -116,7 +125,8 @@
     "share_url": "https://pan.quark.cn/s/ec14fc783349",
     "file": "MarcoMovie-0.8.16-ios14-unsigned.ipa",
     "version": "0.8.16",
-    "sha256": "a6e6f40beeb98adda58e87e72e8dc4242a536a5ef3f0be094f06b6322a851937"
+    "sha256": "a6e6f40beeb98adda58e87e72e8dc4242a536a5ef3f0be094f06b6322a851937",
+    "note_version": "0.8.16"
   },
   "wp-pet-golden": {
     "folder": "/MarcoTV/壁纸-金毛",
