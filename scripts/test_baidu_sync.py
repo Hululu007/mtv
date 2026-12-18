@@ -166,5 +166,61 @@ class StaleManifestTests(unittest.TestCase):
         self.assertEqual(entry["version"], "0.7.22")
 
 
+class ReleaseNoteTests(unittest.TestCase):
+    """Generated 【官网】更新说明-先看我.txt, same contract as the
+    Quark script (this file is generated from it): refreshed each
+    normal sync from the source version, never pruned as stale,
+    refreshing it never touches the package."""
+
+    def test_note_text_carries_version_and_official_page(self):
+        text = m.release_note_text("ios", VERSION, "2026-12-18")
+        self.assertIn("MarcoMovie", text)
+        self.assertIn(f"当前版本：{VERSION}", text)
+        self.assertIn("https://marco.pilipala9919.com/movie/", text)
+        self.assertIn("完全免费", text)
+        self.assertIn("先转存到自己的网盘再下载", text)
+        self.assertIn("腾讯频道「Marco交流区」", text)
+        self.assertEqual(set(m.NOTE_LABELS),
+                         set(m.MOVIE_FOLDERS) | set(m.TV_FOLDERS))
+
+    def test_note_refresh_replaces_only_the_note(self):
+        state = {"names": [NAME, m.NOTE_NAME]}
+        removed, uploaded = [], []
+
+        def fake_list(folder):
+            return [(n, "file") for n in state["names"]]
+
+        def fake_remove(folder, names):
+            removed.append(list(names))
+            state["names"] = [n for n in state["names"] if n not in names]
+
+        def fake_upload(local, folder):
+            uploaded.append(Path(local).name)
+            state["names"].append(Path(local).name)
+
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "list_folder", side_effect=fake_list), \
+                patch.object(m, "remove_files", side_effect=fake_remove), \
+                patch.object(m, "upload_file", side_effect=fake_upload):
+            self.assertTrue(m.sync_release_note(
+                "ios", "/MarcoMovie/iOS", VERSION, tmpdir))
+        self.assertEqual(removed, [[m.NOTE_NAME]])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+        self.assertIn(NAME, state["names"])
+
+    def test_prune_keeps_note(self):
+        removed = []
+        listing = [{"name": NAME, "type": "file", "size": "1.00MB"},
+                   {"name": "MarcoMovie-0.7.0-ios-iphone-ipad-unsigned.ipa",
+                    "type": "file", "size": "1.00MB"},
+                   {"name": m.NOTE_NAME, "type": "file", "size": "1KB"}]
+        with patch.object(m, "list_folder_entries", return_value=listing), \
+                patch.object(m, "remove_files",
+                             side_effect=lambda f, n: removed.append(list(n))):
+            m.prune_stale_files("/MarcoMovie/iOS", NAME)
+        self.assertEqual(
+            removed, [["MarcoMovie-0.7.0-ios-iphone-ipad-unsigned.ipa"]])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,13 @@ version number; the SHA-256 is the change detector. Wallpapers only
 change when a new one is added, so --wallpapers runs on demand, never
 on the daily schedule.
 
+Every app-package folder also carries a generated release note
+(【官网】更新说明-先看我.txt) refreshed on each normal sync: product,
+platform, current version, date, the official site, and the free /
+anti-resale reminder, so a copied folder still points back to the
+official download page. Wallpaper folders get no note, and explicit
+--keep-old runs never touch it.
+
 Requires the `quark` CLI and a logged-in profile (jar file). Upload,
 share, list and remove run straight from Node against Quark's web API
 using the saved cookies; no Chrome is needed for these commands.
@@ -40,8 +47,10 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from datetime import datetime
 from urllib.parse import urlsplit
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "scripts" / "quark.json"
@@ -81,6 +90,26 @@ WALLPAPER_FOLDERS = {
 }
 
 UA = {"User-Agent": "mtv-quark-sync"}
+
+# Generated release note placed in every app-package folder and
+# refreshed on each normal sync (never in wallpaper folders, never on
+# --keep-old runs). Cleanup paths must always keep this file: it is
+# not a stale package. Key -> (product, platform label, official page)
+NOTE_NAME = "【官网】更新说明-先看我.txt"
+NOTE_LABELS = {
+    "android-tv": ("MarcoMovie", "Android 电视版", "https://marco.pilipala9919.com/movie/"),
+    "android-mobile": ("MarcoMovie", "Android 手机 / 平板版", "https://marco.pilipala9919.com/movie/"),
+    "ios": ("MarcoMovie", "iPhone / iPad 版", "https://marco.pilipala9919.com/movie/"),
+    "ios14": ("MarcoMovie", "iPhone / iPad 兼容版（iOS 14）", "https://marco.pilipala9919.com/movie/"),
+    "appletv": ("MarcoMovie", "Apple TV 版", "https://marco.pilipala9919.com/movie/"),
+    "harmonyos": ("MarcoMovie", "HarmonyOS NEXT 版", "https://marco.pilipala9919.com/movie/"),
+    "windows-setup": ("MarcoMovie", "Windows 安装版", "https://marco.pilipala9919.com/movie/"),
+    "windows-zip": ("MarcoMovie", "Windows 绿色版", "https://marco.pilipala9919.com/movie/"),
+    "macos": ("MarcoMovie", "macOS 版", "https://marco.pilipala9919.com/movie/"),
+    "android-lite": ("MarcoMovie", "Android 轻量版", "https://marco.pilipala9919.com/movie/"),
+    "tv": ("MarcoTV", "电视版", "https://marco.pilipala9919.com/tv/"),
+    "tv-lite": ("MarcoTV", "Lite 版", "https://marco.pilipala9919.com/lite/"),
+}
 
 
 class QuarkError(Exception):
@@ -552,6 +581,59 @@ def verify_ios_publication(root, snapshot, before_upload=False):
         raise QuarkError("iOS share manifest changed during upload; publication stopped")
 
 
+def release_note_text(key, version, date_str=None):
+    """The generated note for one app-package folder.
+
+    Version always comes from the sync source data, never hard-coded;
+    the date is the sync day in Asia/Shanghai.
+    """
+    product, platform, page = NOTE_LABELS[key]
+    if date_str is None:
+        date_str = datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
+    return (
+        f"{product} {platform} · 更新说明（先看我）\n"
+        f"当前版本：{version}\n"
+        f"生成日期：{date_str}\n"
+        "\n"
+        f"官网：{page}\n"
+        "新版下载、更新日志都在官网，国内用夸克 / 百度网盘免费下载。\n"
+        "\n"
+        f"{product} 完全免费。收费的都是二开冒充，请勿付费；"
+        "认准官网下载，别下到收费版。\n"
+        "\n"
+        "建议先转存到自己的网盘再下载：更新不丢，链接失效也能找回。\n"
+        "\n"
+        "反馈 bug、功能建议、适配版本等需求，"
+        "请到腾讯频道「Marco交流区」对应板块提交。\n"
+    )
+
+
+def sync_release_note(key, folder, version, tmpdir):
+    """Refresh the generated note in one app-package folder.
+
+    Replaces only the note file itself; the package is never touched,
+    so a note failure cannot lose the synced package (the caller
+    records the failure and the next run retries the note while the
+    package is recognised as already in place). Wallpaper keys and
+    version-less sources are skipped.
+    """
+    if key not in NOTE_LABELS or not version:
+        return False
+    local_dir = Path(tmpdir) / f"release-note-{key}"
+    local_dir.mkdir(parents=True, exist_ok=True)
+    local = local_dir / NOTE_NAME
+    local.write_text(release_note_text(key, version),
+                     encoding="utf-8", newline="\n")
+    names = [n for n, _ in list_folder(folder)]
+    if NOTE_NAME in names:
+        remove_files(folder, [NOTE_NAME])
+    upload_file(local, folder)
+    if NOTE_NAME not in [n for n, _ in list_folder(folder)]:
+        raise QuarkError(f"release note not found in {folder} after upload")
+    print(f"  release note refreshed: {NOTE_NAME} ({version})")
+    return True
+
+
 def prune_stale_files(folder, name):
     """Remove every file in folder except name.
 
@@ -561,7 +643,8 @@ def prune_stale_files(folder, name):
     Non-file entries are never touched.
     """
     stale = [row["name"] for row in list_folder_entries(folder)
-             if row.get("type") == "file" and row["name"] != name]
+             if row.get("type") == "file" and row["name"] != name
+             and row["name"] != NOTE_NAME]
     if not stale:
         return
     print(f"  removing previous version(s): {', '.join(stale)}")
@@ -674,7 +757,7 @@ def sync_platform(key, folder, source, manifest, tmpdir, dry_run, keep_old=False
         names = [n for n, _ in list_folder(folder)]
         if name not in names:
             raise QuarkError(f"{name} not found in {folder} after upload")
-    stale = [n for n in names if n != name]
+    stale = [n for n in names if n != name and n != NOTE_NAME]
     if stale:
         print(f"  removing previous version(s): {', '.join(stale)}")
         try:
@@ -725,6 +808,22 @@ def main(argv=None):
             except (QuarkError, OSError) as exc:
                 print(f"[{key}] FAILED: {exc}")
                 errors.append(key)
+                continue
+            if args.keep_old or key not in NOTE_LABELS:
+                continue
+            if args.dry_run:
+                print(f"[{key}] dry run: would refresh release note "
+                      f"{NOTE_NAME} ({sources[key][4]})")
+                continue
+            try:
+                sync_release_note(key, folder, sources[key][4], tmpdir)
+            except (QuarkError, OSError) as exc:
+                # The package itself synced and its manifest entry above
+                # stands; only the note failed. Report it as an error so
+                # the run is visibly incomplete and the next run retries
+                # the note (package then recognised as already in place).
+                print(f"[{key}] FAILED release note: {exc}")
+                errors.append(f"{key} (release note)")
     if not args.dry_run and (not args.keep_old or not errors):
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)
         tmp = MANIFEST.with_suffix(".tmp")

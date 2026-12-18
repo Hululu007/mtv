@@ -142,5 +142,105 @@ class TvSourcesTests(unittest.TestCase):
                 m.tv_sources()
 
 
+class ReleaseNoteTests(unittest.TestCase):
+    """Generated 【官网】更新说明-先看我.txt in every app-package folder.
+
+    Refreshed each normal sync from the source version; cleanup paths
+    must never treat it as a stale package, and refreshing it must
+    never touch the package itself.
+    """
+
+    def test_note_text_carries_version_and_official_page(self):
+        text = m.release_note_text("android-tv", "0.7.23", "2026-12-18")
+        self.assertIn("MarcoMovie", text)
+        self.assertIn("Android 电视版", text)
+        self.assertIn("当前版本：0.7.23", text)
+        self.assertIn("生成日期：2026-12-18", text)
+        self.assertIn("https://marco.pilipala9919.com/movie/", text)
+        self.assertIn("完全免费", text)
+        self.assertIn("二开冒充", text)
+        self.assertIn("先转存到自己的网盘再下载", text)
+        self.assertIn("腾讯频道「Marco交流区」", text)
+        tv = m.release_note_text("tv", "0.26.0", "2026-12-18")
+        self.assertIn("MarcoTV", tv)
+        self.assertIn("https://marco.pilipala9919.com/tv/", tv)
+
+    def test_all_twelve_package_keys_have_labels(self):
+        self.assertEqual(set(m.NOTE_LABELS),
+                         set(m.MOVIE_FOLDERS) | set(m.TV_FOLDERS))
+
+    def test_note_refresh_replaces_only_the_note(self):
+        state = {"names": ["MarcoMovie-0.7.23-android-tv.apk", m.NOTE_NAME]}
+        removed, uploaded, bodies = [], [], {}
+
+        def fake_list(folder):
+            return [(n, "file") for n in state["names"]]
+
+        def fake_remove(folder, names):
+            removed.append(list(names))
+            state["names"] = [n for n in state["names"] if n not in names]
+
+        def fake_upload(local, folder):
+            uploaded.append(Path(local).name)
+            bodies[Path(local).name] = Path(local).read_text(encoding="utf-8")
+            state["names"].append(Path(local).name)
+
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "list_folder", side_effect=fake_list), \
+                patch.object(m, "remove_files", side_effect=fake_remove), \
+                patch.object(m, "upload_file", side_effect=fake_upload):
+            self.assertTrue(m.sync_release_note(
+                "android-tv", "/MarcoMovie/电视版", "0.7.23", tmpdir))
+        self.assertEqual(removed, [[m.NOTE_NAME]])
+        self.assertEqual(uploaded, [m.NOTE_NAME])
+        self.assertIn("当前版本：0.7.23", bodies[m.NOTE_NAME])
+        self.assertIn("MarcoMovie-0.7.23-android-tv.apk", state["names"])
+
+    def test_wallpaper_key_gets_no_note(self):
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "list_folder",
+                             side_effect=AssertionError("must not list")), \
+                patch.object(m, "upload_file",
+                             side_effect=AssertionError("must not upload")):
+            self.assertFalse(m.sync_release_note(
+                "wp-squirrel", "/MarcoTV/壁纸-顽皮小松鼠", None, tmpdir))
+
+    def test_prune_keeps_note(self):
+        removed = []
+        listing = rows(CURRENT, OLD[0], m.NOTE_NAME)
+        with patch.object(m, "list_folder_entries", return_value=listing), \
+                patch.object(m, "remove_files",
+                             side_effect=lambda f, n: removed.append(list(n))):
+            m.prune_stale_files(FOLDER, CURRENT)
+        self.assertEqual(removed, [[OLD[0]]])
+
+    def test_normal_sync_cleanup_keeps_note_and_skips_reupload(self):
+        name = "MarcoMovie-0.7.32-android-mobile.apk"
+        source = (name, "https://example.invalid/" + name, len(CONTENT),
+                  DIGEST, "0.7.32")
+        manifest = {"android-mobile": {
+            "folder": "/MarcoMovie/手机版",
+            "share_url": "https://pan.quark.cn/s/370912cb6556",
+            "file": "MarcoMovie-0.7.31-android-mobile.apk",
+            "version": "0.7.31", "sha256": "0" * 64}}
+        removed = []
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                patch.object(m, "ensure_folder"), \
+                patch.object(m, "list_folder", return_value=[
+                    (name, "file"),
+                    ("MarcoMovie-0.7.31-android-mobile.apk", "file"),
+                    (m.NOTE_NAME, "file")]), \
+                patch.object(m, "remote_file_size", return_value=len(CONTENT)), \
+                patch.object(m, "upload_file",
+                             side_effect=AssertionError("must not re-upload")), \
+                patch.object(m, "remove_files",
+                             side_effect=lambda f, n: removed.append(list(n))):
+            entry = m.sync_platform("android-mobile", "/MarcoMovie/手机版",
+                                    source, manifest, tmpdir, False)
+        self.assertEqual(removed,
+                         [["MarcoMovie-0.7.31-android-mobile.apk"]])
+        self.assertEqual(entry["version"], "0.7.32")
+
+
 if __name__ == "__main__":
     unittest.main()
